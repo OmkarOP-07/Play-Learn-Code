@@ -13,6 +13,7 @@ import express from 'express';
 import connectDB from './config/db.js';
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
+import chatRoutes from './routes/chatRoutes.js';
 import mongoose from 'mongoose';
 
 const app = express();
@@ -61,7 +62,8 @@ console.log('Registering auth routes...');
 app.use('/api/auth', authRoutes);
 console.log('Registering user routes...');
 app.use("/api/user", userRoutes); 
-console.log('Registering user routes...');
+console.log('Registering chat routes...');
+app.use('/api/chat', chatRoutes);
 
 console.log("Registered routes:");
 app._router.stack.forEach((r) => {

@@ -24,7 +24,7 @@ const Sidebar = ({ concepts, isVisible, onToggle, onTopicClick }) => {
     // Toggle the visibility of subtopics for a given main concept
     setActiveTopic((prev) => (prev === id ? null : id));
   };
-  
+
   const handleTopicClick = (id) => {
     toggleSubtopic(id);
     onTopicClick(id);
@@ -33,9 +33,8 @@ const Sidebar = ({ concepts, isVisible, onToggle, onTopicClick }) => {
   //sidebar
   return (
     <div
-      className={`bg-black bg-opacity-30 backdrop-blur-md h-full text-white w-64 fixed left-0 top-[4rem] p-4 transition-transform duration-300 ${
-        isVisible ? "translate-x-0" : "-translate-x-full"
-      } z-50 overflow-y-auto custom-scrollbar`}
+      className={`bg-black bg-opacity-30 backdrop-blur-md h-full text-white w-64 fixed left-0 top-[4rem] p-4 transition-transform duration-300 ${isVisible ? "translate-x-0" : "-translate-x-full"
+        } z-50 overflow-y-auto custom-scrollbar`}
     >
       <h2 className="bg-purple-900 bg-opacity-30 p-2 ml-[3rem] text-xl font-bold mb-4 border border-white/10 rounded-[0.5rem]">
         Java Concepts
@@ -84,11 +83,10 @@ const Sidebar = ({ concepts, isVisible, onToggle, onTopicClick }) => {
                           onToggle(); // Hide sidebar on link click
                           navigate(subtopic.path); // Navigate to the selected subtopic
                         }}
-                        className={`block p-2 rounded transition-transform duration-300 ${
-                          gameStatus.isUnlocked
-                            ? "hover:bg-black hover:bg-opacity-20 hover:text-white hover:scale-105 hover:shadow-[0_0_10px_#00ff00, 0_0_20px_#00ff00, 0_0_30px_#00ff00] cursor-pointer"
-                            : "opacity-60 cursor-not-allowed"
-                        }`}
+                        className={`block p-2 rounded transition-transform duration-300 ${gameStatus.isUnlocked
+                          ? "hover:bg-black hover:bg-opacity-20 hover:text-white hover:scale-105 hover:shadow-[0_0_10px_#00ff00, 0_0_20px_#00ff00, 0_0_30px_#00ff00] cursor-pointer"
+                          : "opacity-60 cursor-not-allowed"
+                          }`}
                       >
                         <div className="flex items-center justify-between">
                           <span className="text-purple-500">
@@ -116,12 +114,12 @@ const Sidebar = ({ concepts, isVisible, onToggle, onTopicClick }) => {
         ))}
       </ul>
       <button
-      className="w-full  hover:text-red-500 bg-black bg-opacity-10 p-2 rounded-lg border border-white/10 transition-transform duration-300 hover:scale-105 text-white"
-      onClick={() => {
-       addPoints((170 - points))
-      }}
+        className="w-full  hover:text-red-500 bg-black bg-opacity-10 p-2 rounded-lg border border-white/10 transition-transform duration-300 hover:scale-105 text-white"
+        onClick={() => {
+          addPoints((170 - points))
+        }}
       >
-      Get Full Points
+        Get Full Points
       </button>
       <button
         onClick={onToggle}
@@ -443,9 +441,8 @@ const JavaLearning = () => {
 
       {/* Main content area - Modified to properly expand when sidebar is hidden */}
       <div
-        className={`transition-all duration-300 ${
-          isSidebarVisible ? "md:ml-64" : "ml-0"
-        }`}
+        className={`transition-all duration-300 ${isSidebarVisible ? "md:ml-64" : "ml-0"
+          }`}
       >
         <div className="container mx-auto px-4 py-8 relative z-10">
           <div className="text-center mb-12">
@@ -471,11 +468,10 @@ const JavaLearning = () => {
                     <Link
                       key={subtopic.id}
                       to={gameStatus.isUnlocked ? subtopic.path : "#"}
-                      className={`bg-white/10 backdrop-blur-sm rounded-xl p-8 border border-white/10 transition-all duration-300 ${
-                        gameStatus.isUnlocked
-                          ? "hover:-translate-y-1 hover:shadow-[0_0_30px_rgba(59,130,246,0.4)]"
-                          : "opacity-60 cursor-not-allowed"
-                      }`}
+                      className={`bg-white/10 backdrop-blur-sm rounded-xl p-8 border border-white/10 transition-all duration-300 ${gameStatus.isUnlocked
+                        ? "hover:-translate-y-1 hover:shadow-[0_0_30px_rgba(59,130,246,0.4)]"
+                        : "opacity-60 cursor-not-allowed"
+                        }`}
                       onClick={(e) => {
                         if (!gameStatus.isUnlocked) {
                           e.preventDefault();
