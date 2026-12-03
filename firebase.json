@@ -12,5 +12,18 @@
         "destination": "/index.html"
       }
     ]
+  },
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Code-Play-Learn",
+        "supportEmail": "ompotdar7498@gmail.com",
+        "authorizedRedirectUris": [
+          "https://gamified-coding-platform-ded31.firebaseapp.com/__/auth/handler",
+          "https://gamified-coding-platform-ded31.web.app/__/auth/handler",
+          "http://localhost:5173/__/auth/handler"
+        ]
+      }
+    }
   }
 }

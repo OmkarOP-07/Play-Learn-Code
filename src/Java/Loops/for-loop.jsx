@@ -1,22 +1,26 @@
 "use client"
 
 import { useState, useEffect, useMemo } from "react"
+import { useNavigate } from "react-router-dom"
 import { Button } from "../../components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card"
-import { Badge } from "../../components/ui/badge"
-import { Play, ChevronRight, Award, Sparkles, XCircle, Undo2 } from "lucide-react"
+import { Play, ChevronRight, XCircle, Undo2, Award } from "lucide-react"
 import confetti from "canvas-confetti"
 import { useJavaPoints } from "../JavaPointsContext";
+import { GameTopBar, LockedChallengeView } from "../GameHeader";
 
 export default function ForLoops() {
+  const navigate = useNavigate()
   const [level, setLevel] = useState(1)
   const [showSuccess, setShowSuccess] = useState(false)
   const [showError, setShowError] = useState(false)
   const [gameStarted, setGameStarted] = useState(false)
   const [draggedCard, setDraggedCard] = useState(null)
+  const [selectedCard, setSelectedCard] = useState(null)
   const [isResetting, setIsResetting] = useState(false)
   const [currentTask, setCurrentTask] = useState("Count from 1 to 5")
-  const { points, addPoints } = useJavaPoints();
+  const { points, addPoints, getGameStatus, markGameAsCompleted } = useJavaPoints();
+  const gameStatus = getGameStatus("for-loop");
   // For loop specific state
   const [placedCards, setPlacedCards] = useState({
     initialization: null,
@@ -130,21 +134,23 @@ export default function ForLoops() {
   }
 
   const handleDrop = (slot) => {
-    if (!draggedCard) return
+    const activeCard = draggedCard || selectedCard
+    if (!activeCard) return
 
     // Check if the card matches the slot type
-    if (draggedCard.type === slot) {
+    if (activeCard.type === slot) {
       // Save current state to history before making changes
       setPlacedCardsHistory((prev) => [...prev, { ...placedCards }])
       setAvailableCardsHistory((prev) => [...prev, [...availableCards]])
 
       setPlacedCards((prev) => ({
         ...prev,
-        [slot]: draggedCard,
+        [slot]: activeCard,
       }))
 
       // Remove the used card from available cards
-      setAvailableCards((prev) => prev.filter((card) => card.id !== draggedCard.id))
+      setAvailableCards((prev) => prev.filter((card) => card.id !== activeCard.id))
+      setSelectedCard(null)
     }
     setDraggedCard(null)
   }
@@ -256,6 +262,10 @@ export default function ForLoops() {
     ) {
       setShowSuccess(true)
       setShowError(false)
+      if (level === levels.length) {
+        addPoints(10, "for-loop")
+        markGameAsCompleted("for-loop")
+      }
       confetti({
         particleCount: 100,
         spread: 70,
@@ -273,38 +283,37 @@ export default function ForLoops() {
     }
   }
 
-  const nextLevel = () => {
+  const nextLevel = async () => {
     if (level < levels.length) {
       setLevel(level + 1)
       setShowSuccess(false)
     } else {
-      // Navigate to next section or show completion
-      addPoints(10);
-      navigate('/java/loops/while-loop');
-      setShowSuccess(true)
-      // In a real app, you might use router.push('/next-section') here
+      await addPoints(10, "for-loop");
+      markGameAsCompleted("for-loop");
+      navigate('/Java/Loops/while-loop');
     }
   }
 
+  if (!gameStatus.isUnlocked) {
+    return (
+      <LockedChallengeView
+        title="For Loops"
+        requiredPoints={70}
+        currentPoints={points}
+        tip="Tip: Complete Conditionals challenges to reach 70 points and unlock For Loops."
+      />
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white overflow-hidden relative">
-      <div className="w-full max-w-7xl mx-auto p-4 pt-16 text-white"> {/* Increased max-w to 7xl */}
-        <div className="flex flex-col md:flex-row justify-between items-center mb-6"> {/* Stack on mobile */}
-          <div className="flex items-center gap-2">
-            <Award className="h-6 w-6 text-primary md:h-8 md:w-8" /> {/* Responsive icon size */}
-            <h1 className="text-2xl md:text-3xl font-bold">For Loop Challenge</h1> {/* Responsive font size */}
-          </div>
-          <div className="flex flex-col md:flex-row items-center gap-4">
-            <Badge variant="outline" className="text-yellow-500 border-yellow-500 flex items-center gap-1">
-              <Sparkles className="h-4 w-4 md:h-5 md:w-5" /> {/* Responsive icon size */}
-              <span>{points} Points</span>
-            </Badge>
-            <Badge variant="outline" className="text-purple-500 border-purple-500 flex items-center gap-1">
-              <Award className="h-4 w-4 md:h-5 md:w-5" /> {/* Responsive icon size */}
-              <span>Level {level}</span>
-            </Badge>
-          </div>
-        </div>
+    <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white overflow-hidden relative pt-20 pb-12">
+      <div className="w-full max-w-7xl mx-auto px-4 text-white">
+        <GameTopBar
+          title="For Loop Challenge"
+          points={points}
+          badgeText={`Level ${level}/${levels.length}`}
+          icon={<Award className="h-6 w-6 text-purple-300" />}
+        />
 
         <Card className="border-4 border-primary shadow-lg">
           <CardHeader className="bg-primary/10">
@@ -314,7 +323,7 @@ export default function ForLoops() {
           <CardContent className="p-6">
             <div className="grid grid-cols-12 gap-6">
               {/* Left Side - Task Visualization */}
-              <div className="col-span-2 flex flex-col items-center">
+              <div className="col-span-12 lg:col-span-3 flex flex-col items-center">
                 <h2 className="text-lg font-semibold mb-4">Task</h2>
                 <div className="flex flex-col items-center gap-4 bg-gray-100 p-6 rounded-lg text-black">
                   <div className="text-center font-medium">{currentTask}</div>
@@ -368,7 +377,7 @@ export default function ForLoops() {
               </div>
 
               {/* Middle - Code Editor */}
-              <div className="col-span-6 flex flex-col">
+              <div className="col-span-12 lg:col-span-5 flex flex-col">
                 <h2 className="text-lg font-semibold mb-4 text-center">Your Code</h2>
                 <div className="bg-black text-green-400 p-4 rounded-md font-mono text-sm space-y-2 flex-grow overflow-x-auto ">
                   <div>public class ForLoopExample {"{"}</div>
@@ -376,28 +385,31 @@ export default function ForLoops() {
 
                   {level === 2 && <div className="ml-8">int sum = 0;</div>}
 
-                  <div className="ml-8 flex items-center gap-2">
+                  <div className="ml-8 flex flex-wrap items-center gap-2">
                     <span>for (</span>
                     <div
+                      onClick={() => handleDrop("initialization")}
                       onDragOver={handleDragOver}
                       onDrop={() => handleDrop("initialization")}
-                      className="w-38 h-6 border-2 border-dashed border-green-400 rounded px-2 flex items-center"
+                      className="min-w-[8rem] h-7 border-2 border-dashed border-green-400 rounded px-2 flex items-center cursor-pointer"
                     >
                       {placedCards.initialization ? placedCards.initialization.text : "initialization"}
                     </div>
                     <span> </span>
                     <div
+                      onClick={() => handleDrop("condition")}
                       onDragOver={handleDragOver}
                       onDrop={() => handleDrop("condition")}
-                      className="w-22 h-6 border-2 border-dashed border-green-400 rounded px-2 flex items-center"
+                      className="min-w-[5.5rem] h-7 border-2 border-dashed border-green-400 rounded px-2 flex items-center cursor-pointer"
                     >
                       {placedCards.condition ? placedCards.condition.text : "condition"}
                     </div>
                     <span>; </span>
                     <div
+                      onClick={() => handleDrop("increment")}
                       onDragOver={handleDragOver}
                       onDrop={() => handleDrop("increment")}
-                      className="w-22 h-6 border-2 border-dashed border-green-400 rounded px-2 flex items-center"
+                      className="min-w-[5.5rem] h-7 border-2 border-dashed border-green-400 rounded px-2 flex items-center cursor-pointer"
                     >
                       {placedCards.increment ? placedCards.increment.text : "increment"}
                     </div>
@@ -406,9 +418,10 @@ export default function ForLoops() {
 
                   <div className="ml-12 flex items-center gap-2">
                     <div
+                      onClick={() => handleDrop("loopBody")}
                       onDragOver={handleDragOver}
                       onDrop={() => handleDrop("loopBody")}
-                      className="w-64 h-6 border-2 border-dashed border-green-400 rounded px-2 flex items-center"
+                      className="min-w-[14rem] h-7 border-2 border-dashed border-green-400 rounded px-2 flex items-center cursor-pointer"
                     >
                       {placedCards.loopBody ? placedCards.loopBody.text : "loop body"}
                     </div>
@@ -424,7 +437,7 @@ export default function ForLoops() {
               </div>
 
               {/* Right Side - Cards */}
-              <div className="col-span-4 flex flex-col">
+              <div className="col-span-12 lg:col-span-4 flex flex-col">
                 <h2 className="text-lg font-semibold mb-4 text-center">Available Cards</h2>
                 <div className="space-y-4">
                   <div>
@@ -437,7 +450,10 @@ export default function ForLoops() {
                             key={card.id}
                             draggable
                             onDragStart={() => handleDragStart(card)}
-                            className="bg-white p-2 rounded border border-gray-200 cursor-move hover:border-primary transition-colors"
+                            onClick={() => setSelectedCard((prev) => (prev?.id === card.id ? null : card))}
+                            className={`p-2 rounded border cursor-pointer transition-colors ${
+                              selectedCard?.id === card.id ? "bg-indigo-100 border-indigo-500 ring-2 ring-indigo-400" : "bg-white border-gray-200 hover:border-primary"
+                            }`}
                           >
                             {card.text}
                           </div>
@@ -455,7 +471,10 @@ export default function ForLoops() {
                             key={card.id}
                             draggable
                             onDragStart={() => handleDragStart(card)}
-                            className="bg-white p-2 rounded border border-gray-200 cursor-move hover:border-primary transition-colors"
+                            onClick={() => setSelectedCard((prev) => (prev?.id === card.id ? null : card))}
+                            className={`p-2 rounded border cursor-pointer transition-colors ${
+                              selectedCard?.id === card.id ? "bg-indigo-100 border-indigo-500 ring-2 ring-indigo-400" : "bg-white border-gray-200 hover:border-primary"
+                            }`}
                           >
                             {card.text}
                           </div>
@@ -473,7 +492,10 @@ export default function ForLoops() {
                             key={card.id}
                             draggable
                             onDragStart={() => handleDragStart(card)}
-                            className="bg-white p-2 rounded border border-gray-200 cursor-move hover:border-primary transition-colors"
+                            onClick={() => setSelectedCard((prev) => (prev?.id === card.id ? null : card))}
+                            className={`p-2 rounded border cursor-pointer transition-colors ${
+                              selectedCard?.id === card.id ? "bg-indigo-100 border-indigo-500 ring-2 ring-indigo-400" : "bg-white border-gray-200 hover:border-primary"
+                            }`}
                           >
                             {card.text}
                           </div>
@@ -491,7 +513,10 @@ export default function ForLoops() {
                             key={card.id}
                             draggable
                             onDragStart={() => handleDragStart(card)}
-                            className="bg-white p-2 rounded border border-gray-200 cursor-move hover:border-primary transition-colors"
+                            onClick={() => setSelectedCard((prev) => (prev?.id === card.id ? null : card))}
+                            className={`p-2 rounded border cursor-pointer transition-colors ${
+                              selectedCard?.id === card.id ? "bg-indigo-100 border-indigo-500 ring-2 ring-indigo-400" : "bg-white border-gray-200 hover:border-primary"
+                            }`}
                           >
                             {card.text}
                           </div>

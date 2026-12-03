@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import GoogleSignInButton from './GoogleSignInButton';
 // login page
 const Login = () => {
   const navigate = useNavigate();
@@ -166,6 +167,24 @@ const Login = () => {
               </button>
             </div>
           </form>
+
+          <div className="mt-6">
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-white/15" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="px-2 bg-violet-900/80 text-purple-200 rounded">Or continue with</span>
+              </div>
+            </div>
+            <div className="mt-4">
+              <GoogleSignInButton
+                disabled={loading}
+                onError={(msg) => setError(msg)}
+                onSuccess={(msg) => setMessage(msg)}
+              />
+            </div>
+          </div>
         </div>
       </div>
     </div>

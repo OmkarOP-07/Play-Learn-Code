@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { useNavigate } from "react-router-dom"
 import { LockKeyhole, Unlock, Clock, Key, Lightbulb, BookOpen, RefreshCw, Award } from "lucide-react"
 import { Button } from "../../components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card"
@@ -16,6 +17,7 @@ import { Progress } from "../../components/ui/progress"
 import { Badge } from "../../components/ui/badge"
 import { TabsComponents } from "../../components/ui/tabs"
 import { useJavaPoints } from "../JavaPointsContext";
+import { LockedChallengeView } from "../GameHeader";
 // Game objects with encapsulation challenges
 const roomObjects = [
   {
@@ -229,6 +231,7 @@ const roomObjects = [
 ]
 
 export default function EncapsulationGame() {
+  const navigate = useNavigate()
   const [objects, setObjects] = useState(roomObjects)
   const [selectedObject, setSelectedObject] = useState(null)
   const [userCode, setUserCode] = useState("")
@@ -240,7 +243,8 @@ export default function EncapsulationGame() {
   const [finalCode, setFinalCode] = useState("")
   const [finalCodeSubmitted, setFinalCodeSubmitted] = useState(false)
   const [finalCodeCorrect, setFinalCodeCorrect] = useState(null)
-  const { points, addPoints } = useJavaPoints();
+  const { points, addPoints, getGameStatus, markGameAsCompleted } = useJavaPoints();
+  const gameStatus = getGameStatus("encapsulation");
   // Start the timer when game starts
   useEffect(() => {
     let interval
@@ -341,11 +345,28 @@ export default function EncapsulationGame() {
   // Check the final escape code
   const checkFinalCode = () => {
     setFinalCodeSubmitted(true)
-    setFinalCodeCorrect(finalCode === "7359")
+    const isCorrect = finalCode === "7359"
+    setFinalCodeCorrect(isCorrect)
+    if (isCorrect) {
+      addPoints(10, "encapsulation")
+      markGameAsCompleted("encapsulation")
+    }
   }
-  const nextLevel = () => {
-    addPoints(10);
-    navigate("/java/collections/arraylist");
+  const nextLevel = async () => {
+    await addPoints(10, "encapsulation");
+    markGameAsCompleted("encapsulation");
+    navigate("/Java/OOPS/Constructors");
+  }
+
+  if (!gameStatus.isUnlocked) {
+    return (
+      <LockedChallengeView
+        title="Encapsulation"
+        requiredPoints={130}
+        currentPoints={points}
+        tip="Tip: Complete Inheritance to reach 130 points and unlock Encapsulation."
+      />
+    );
   }
   // Start screen
   if (!gameStarted) {
@@ -414,9 +435,20 @@ export default function EncapsulationGame() {
         <CardHeader className="border-b border-slate-700">
           <div className="flex justify-between items-center">
             <CardTitle>Final Challenge</CardTitle>
-            <div className="flex items-center">
-              <Clock className="h-5 w-5 text-yellow-400 mr-2" />
-              <span className={timer < 60 ? "text-red-400" : "text-yellow-400"}>{formatTime(timer)}</span>
+            <div className="flex items-center gap-3">
+              <div className="flex items-center">
+                <Clock className="h-5 w-5 text-yellow-400 mr-2" />
+                <span className={timer < 60 ? "text-red-400" : "text-yellow-400"}>{formatTime(timer)}</span>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={resetGame}
+                className="bg-transparent border-slate-600 text-slate-200 hover:bg-slate-800"
+              >
+                <RefreshCw className="h-3.5 w-3.5 mr-1.5" /> Reset
+              </Button>
             </div>
           </div>
         </CardHeader>
@@ -478,9 +510,20 @@ export default function EncapsulationGame() {
         <CardHeader className="border-b border-slate-700">
           <div className="flex justify-between items-center">
             <CardTitle>Encapsulation Escape Room</CardTitle>
-            <div className="flex items-center">
-              <Clock className="h-5 w-5 text-yellow-400 mr-2" />
-              <span className={timer < 60 ? "text-red-400" : "text-yellow-400"}>{formatTime(timer)}</span>
+            <div className="flex items-center gap-3">
+              <div className="flex items-center">
+                <Clock className="h-5 w-5 text-yellow-400 mr-2" />
+                <span className={timer < 60 ? "text-red-400" : "text-yellow-400"}>{formatTime(timer)}</span>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={resetGame}
+                className="bg-transparent border-slate-600 text-slate-200 hover:bg-slate-800"
+              >
+                <RefreshCw className="h-3.5 w-3.5 mr-1.5" /> Reset
+              </Button>
             </div>
           </div>
           <Progress

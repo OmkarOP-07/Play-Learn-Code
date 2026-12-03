@@ -1,260 +1,286 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { ArrowRight, CheckCircle2, Code, Lightbulb, RotateCcw, Trophy } from "lucide-react";
 import { useJavaPoints } from "../JavaPointsContext";
-import { Lock } from 'lucide-react';
+import { GameTopBar, LockedChallengeView } from "../GameHeader";
+
+const LEVELS = [
+  {
+    title: "The Storage Vault: Introducing Variables",
+    description:
+      "In Java, variables are containers that hold your data. Before using any data, declare the variable type and name.",
+    challenge: "Declare an integer variable named 'score' in Java:",
+    correctAnswer: "int score;",
+    hint: "Use 'int' followed by the variable name 'score' and a semicolon: int score;",
+  },
+  {
+    title: "Variable Types: Strings for Text",
+    description:
+      "Java uses int for whole numbers, double for decimals, String for text, and boolean for true/false values.",
+    challenge: "Declare a String variable named 'playerName' and assign it the value \"Coder\":",
+    correctAnswer: 'String playerName = "Coder";',
+    hint: 'String values must use double quotes: String playerName = "Coder";',
+  },
+  {
+    title: "Variable Assignment: Boolean Flags",
+    description:
+      "Use the assignment operator (=) to store a boolean true or false value without quotes.",
+    challenge: "Declare a boolean variable named 'isGameOver' and set it to false:",
+    correctAnswer: "boolean isGameOver = false;",
+    hint: "Boolean values are written without quotes: boolean isGameOver = false;",
+  },
+];
+
+const normalizeJavaStmt = (str) =>
+  str
+    .trim()
+    .replace(/\s*=\s*/g, " = ")
+    .replace(/\s*;\s*$/g, ";")
+    .replace(/\s+/g, " ");
 
 const JavaVariablesGame = () => {
+  const navigate = useNavigate();
   const [currentLevel, setCurrentLevel] = useState(0);
   const [score, setScore] = useState(0);
   const [showWinMessage, setShowWinMessage] = useState(false);
-  const [userInput, setUserInput] = useState('');
-  const [feedback, setFeedback] = useState('');
+  const [userInput, setUserInput] = useState("");
+  const [feedback, setFeedback] = useState("");
+  const [isCorrectFeedback, setIsCorrectFeedback] = useState(false);
   const [attempts, setAttempts] = useState(0);
-  const { points, addPoints, isLoading, getGameStatus } = useJavaPoints();
-  
-  // Get the game status to check if it's unlocked
-  const gameStatus = getGameStatus('variables');
-  
-  // If the game is not unlocked, show a message
+  const [isAdvancing, setIsAdvancing] = useState(false);
+
+  const { points, addPoints, getGameStatus, markGameAsCompleted } = useJavaPoints();
+  const gameStatus = getGameStatus("variables");
+
+  // Award points and mark completed as soon as the player finishes all levels
+  useEffect(() => {
+    if (showWinMessage) {
+      addPoints(10, "variables");
+      markGameAsCompleted("variables");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showWinMessage]);
+
   if (!gameStatus.isUnlocked) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white p-8">
-        <div className="max-w-4xl mx-auto bg-black/30 p-8 rounded-xl border border-white/10">
-          <div className="flex items-center gap-4 mb-6">
-            <Lock className="h-8 w-8 text-yellow-500" />
-            <h1 className="text-3xl font-bold">Variables</h1>
-          </div>
-          <div className="bg-red-900/30 p-6 rounded-lg mb-6">
-            <p className="text-xl mb-2">This challenge is locked 🔒</p>
-            <p className="text-gray-300">You need 20 points to unlock this content.</p>
-            <p className="text-gray-300 mt-2">Current points: {points}</p>
-          </div>
-          <div className="bg-purple-900/30 p-4 rounded-lg">
-            <p className="text-sm text-gray-300">Tip: Complete the Basic Syntax challenge to earn more points!</p>
-          </div>
-        </div>
-      </div>
+      <LockedChallengeView
+        title="Variables"
+        requiredPoints={20}
+        currentPoints={points}
+        tip="Tip: Complete the Printing Output and Basic Syntax challenges to unlock Variables."
+      />
     );
   }
-
-  const levels = [
-    {
-      title: "The Storage Vault: Introducing Variables",
-      description: "In Java, variables are like storage vaults that hold your data. Before using any data, you must first declare a variable to store it.",
-      challenge: "Declare an integer variable named 'score' in Java:",
-      correctAnswer: "int score;",
-      hint: "Use 'int' for integer type variables followed by the name and a semicolon."
-    },
-    {
-      title: "Variable Types: Different Vaults for Different Treasures",
-      description: "Java has different variable types for different kinds of data: int for whole numbers, double for decimals, String for text, and boolean for true/false values.",
-      challenge: "Declare a String variable named 'playerName' and assign it the value 'Coder':",
-      correctAnswer: "String playerName = \"Coder\";",
-      hint: "String values must be enclosed in double quotes."
-    },
-    {
-      title: "Variable Assignment: Filling Your Vaults",
-      description: "After declaring a variable, you can store data in it using the assignment operator (=).",
-      challenge: "Declare a boolean variable named 'isGameOver' and set it to false:",
-      correctAnswer: "boolean isGameOver = false;",
-      hint: "Boolean values are written as 'true' or 'false' without quotes."
-    }
-  ];
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    setAttempts(attempts + 1);
-    
-    const currentLevelData = levels[currentLevel];
-    const normalizedUserInput = userInput.trim();
-    const normalizedCorrectAnswer = currentLevelData.correctAnswer.trim();
-    
-    if (Array.isArray(currentLevelData.correctAnswer)) {
-      // Check if the user's input matches any of the correct answers
-      if (currentLevelData.correctAnswer.some(answer => normalizedUserInput === answer.trim())) {
-        // Success!
-        const pointsEarned = Math.max(5 - attempts + 1, 1);
-        setScore(score + pointsEarned);
-        setFeedback(`Correct! +${pointsEarned} points`);
-        
-        // Short delay before moving to next level
-        setTimeout(() => {
-          if (currentLevel < levels.length - 1) {
-            setCurrentLevel(currentLevel + 1);
-            setUserInput('');
-            setFeedback('');
-            setAttempts(0);
-          } else {
-            // Game completed
-            setShowWinMessage(true);
-          }
-        }, 1500);
-      } else {
-        setFeedback("Not quite right. Try again!");
-      }
+    if (isAdvancing) return;
+
+    const currentLevelData = LEVELS[currentLevel];
+    const normalizedInput = normalizeJavaStmt(userInput);
+    const normalizedExpected = normalizeJavaStmt(currentLevelData.correctAnswer);
+
+    if (normalizedInput === normalizedExpected) {
+      const pointsEarned = Math.max(5 - attempts, 1);
+      setScore((prev) => prev + pointsEarned);
+      setIsCorrectFeedback(true);
+      setFeedback(`Correct! +${pointsEarned} challenge points`);
+      setIsAdvancing(true);
+
+      setTimeout(() => {
+        if (currentLevel < LEVELS.length - 1) {
+          setCurrentLevel((prev) => prev + 1);
+          setUserInput("");
+          setFeedback("");
+          setAttempts(0);
+        } else {
+          setShowWinMessage(true);
+        }
+        setIsAdvancing(false);
+      }, 900);
     } else {
-      // Original logic for single correct answer
-      if (normalizedUserInput === normalizedCorrectAnswer) {
-        // Success!
-        const pointsEarned = Math.max(5 - attempts + 1, 1);
-        setScore(score + pointsEarned);
-        setFeedback(`Correct! +${pointsEarned} points`);
-        
-        // Short delay before moving to next level
-        setTimeout(() => {
-          if (currentLevel < levels.length - 1) {
-            setCurrentLevel(currentLevel + 1);
-            setUserInput('');
-            setFeedback('');
-            setAttempts(0);
-          } else {
-            // Game completed
-            setShowWinMessage(true);
-          }
-        }, 1500);
-      } else {
-        setFeedback("Not quite right. Try again!");
-      }
+      setAttempts((prev) => prev + 1);
+      setIsCorrectFeedback(false);
+      setFeedback("Not quite right. Check spelling, capitalization, and the trailing semicolon (;).");
     }
   };
 
-  const handleHintClick = () => {
-    setFeedback(`Hint: ${levels[currentLevel].hint}`);
+  const handleReplay = () => {
+    setCurrentLevel(0);
+    setScore(0);
+    setUserInput("");
+    setFeedback("");
+    setAttempts(0);
+    setShowWinMessage(false);
   };
 
-  // Animation classes based on state
-  const successAnimationClass = feedback.includes("Correct") ? "animate-bounce" : "";
-  
+  const handleNextLevel = async () => {
+    await addPoints(10, "variables");
+    markGameAsCompleted("variables");
+    navigate("/Java/Variables/data-types");
+  };
+
   if (showWinMessage) {
     return (
-      <div className="flex flex-col items-center justify-center h-screen bg-gradient-to-b from-purple-800 to-indigo-900 text-black ">
-        <div className="animate-bounce mb-8">
-          <div className="text-yellow-300 text-6xl mb-4">🏆</div>
+      <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white pt-24 pb-12 px-4 flex items-center justify-center">
+        <div className="w-full max-w-xl bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-8 text-center shadow-2xl">
+          <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-amber-500/20 border border-amber-400/30 flex items-center justify-center">
+            <Trophy className="w-9 h-9 text-amber-400" />
+          </div>
+          <h1 className="text-3xl font-bold mb-3">Variables Mastered!</h1>
+          <p className="text-purple-200 mb-6">
+            You completed all {LEVELS.length} Java variable challenges and earned your track points.
+          </p>
+          <div className="grid grid-cols-2 gap-4 mb-8">
+            <div className="p-4 rounded-xl bg-black/25 border border-white/10">
+              <p className="text-xs uppercase tracking-wider text-purple-300">Challenge Score</p>
+              <p className="text-2xl font-bold text-white mt-1">{score}</p>
+            </div>
+            <div className="p-4 rounded-xl bg-black/25 border border-white/10">
+              <p className="text-xs uppercase tracking-wider text-purple-300">Track Points</p>
+              <p className="text-2xl font-bold text-emerald-300 mt-1">{points} / 170</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap justify-center gap-3">
+            <button
+              type="button"
+              onClick={handleReplay}
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 font-semibold transition-colors"
+            >
+              <RotateCcw className="w-4 h-4" />
+              <span>Play Again</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleNextLevel}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 font-semibold shadow-lg shadow-indigo-500/30 transition-all"
+            >
+              <span>Next: Data Types</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
-        <h1 className="text-4xl font-bold mb-4 text-center">Congratulations!</h1>
-        <p className="text-xl mb-8 text-center">You've mastered the basics of Java variables!</p>
-        <div className="bg-purple-700 p-6 rounded-lg shadow-lg mb-8">
-          <p className="text-2xl font-bold mb-2">Final Score: {score}</p>
-          <p className="text-lg">Levels Completed: {levels.length}</p>
-        </div>
-        <button 
-          onClick={() => {
-            navigate('/java/variables/data-types');
-            addPoints(10);
-          }}
-          className="bg-yellow-500 hover:bg-yellow-400 text-black font-bold py-3 px-6 rounded-full transition-all duration-300 transform hover:scale-105"
-        >
-          Next Level
-        </button>
       </div>
     );
   }
 
-  const currentLevelData = levels[currentLevel];
+  const currentLevelData = LEVELS[currentLevel];
+  const progressPct = Math.round(((currentLevel + 1) / LEVELS.length) * 100);
 
   return (
-    
-    <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-black overflow-hidden relative pt-10">
-      {/* Header with progress and score */}
-      <div className='w-[70%] mx-auto'>
-      <div className="flex justify-between items-center mb-6 pt-10">
-        <div className=" bg-transparent rounded-lg p-3 shadow-gray-900 shadow-md">
-          <p className="font-bold text-white">Level: {currentLevel + 1}/{levels.length}</p>
-        </div>
-        <div className="bg-transparent rounded-lg p-3 shadow-gray-900 shadow-md">
-          <p className="font-bold text-white">Score: {score}</p>
-        </div>
-      </div>
+    <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white pt-20 pb-12 px-4">
+      <div className="max-w-4xl mx-auto">
+        <GameTopBar
+          title="Java Variables Challenge"
+          points={points}
+          badgeText={`Level ${currentLevel + 1}/${LEVELS.length}`}
+          icon={<Code className="w-6 h-6 text-purple-300" />}
+        />
 
-      {/* Level title */}
-      <h1 className="text-2xl md:text-3xl font-bold mb-4 text-center text-white">{currentLevelData.title}</h1>
-      
-      {/* Progress bar */}
-      <div className="w-full bg-white rounded-full h-4 mb-6">
-        <div 
-          className="bg-green-500 h-4 rounded-full transition-all duration-500 ease-in-out"
-          style={{ width: `${((currentLevel) / levels.length) * 100}%` }}
-        ></div>
-      </div>
+        {/* Progress Bar */}
+        <div className="w-full h-2.5 bg-white/10 rounded-full overflow-hidden mb-6">
+          <div
+            className="h-full bg-gradient-to-r from-indigo-400 to-emerald-400 rounded-full transition-all duration-500"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
 
-      {/* Main content */}
-      <div className="bg-white rounded-lg p-6 shadow-xl mb-8">
-        <div className="mb-6">
-          <p className="text-lg mb-4">{currentLevelData.description}</p>
-          <div className="p-4 bg-gray-900 rounded-lg border-l-4 border-blue-500">
-            <p className="font-mono text-blue-300"># Remember: Variables are containers for storing data values</p>
+        {/* Main Challenge Card */}
+        <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-6 sm:p-8 shadow-xl mb-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h2 className="text-xl sm:text-2xl font-bold text-white">{currentLevelData.title}</h2>
+            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-white/10 text-purple-200">
+              Score: {score}
+            </span>
           </div>
-        </div>
 
-        <div className="mt-8">
-          <h2 className="text-xl font-bold mb-3">Your Challenge:</h2>
-          <p className="mb-4 text-yellow-300">{currentLevelData.challenge}</p>
-          
-          <form onSubmit={handleSubmit} className="mt-4">
-            <div className="flex flex-col md:flex-row gap-4">
+          <p className="text-purple-100 mb-4 leading-relaxed">{currentLevelData.description}</p>
+
+          <div className="p-3.5 bg-slate-950/80 rounded-xl border-l-4 border-indigo-400 font-mono text-sm text-indigo-200 mb-6">
+            // Remember: Declare the type, variable name, and end with a semicolon (;)
+          </div>
+
+          <div className="space-y-4">
+            <div>
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-purple-300 mb-1">
+                Your Challenge
+              </h3>
+              <p className="text-base sm:text-lg font-medium text-amber-300">
+                {currentLevelData.challenge}
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
               <input
                 type="text"
                 value={userInput}
                 onChange={(e) => setUserInput(e.target.value)}
-                placeholder="Type your code here..."
-                className="flex-grow p-3 rounded-lg bg-white border border-gray-600 text-black font-mono"
+                placeholder="Type your Java statement here..."
+                className="flex-1 px-4 py-3 rounded-xl bg-slate-950/90 border border-white/20 focus:border-purple-400 focus:outline-none text-emerald-300 font-mono text-sm sm:text-base placeholder-purple-300/40"
+                disabled={isAdvancing}
               />
               <button
                 type="submit"
-                className="bg-green-600 hover:bg-green-500 text-black font-bold py-2 px-6 rounded-lg transition-colors duration-200"
+                disabled={isAdvancing || !userInput.trim()}
+                className="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 disabled:opacity-50 text-white font-semibold transition-all shrink-0"
               >
                 Submit
               </button>
-            </div>
-          </form>
-          
-          {/* Feedback area with animation */}
-          <div className={`mt-4 min-h-12 ${successAnimationClass}`}>
-            {feedback && (
-              <p className={`p-3 rounded-lg ${feedback.includes("Correct") ? "bg-green-800 text-green-200" : "bg-red-800 text-red-200"}`}>
-                {feedback}
-              </p>
-            )}
-          </div>
-          
-          <button
-            onClick={handleHintClick}
-            className="mt-4 text-sm text-blue-400 hover:text-blue-300 underline"
-          >
-            Need a hint?
-          </button>
-        </div>
-      </div>
+            </form>
 
-      {/* Visual representation of variables */}
-      <div className="bg-white rounded-lg p-4 shadow-xl mb-6">
-        <h3 className="text-lg font-semibold mb-3">Variable Visualization</h3>
-        <div className="flex flex-wrap gap-4 justify-center">
-          <div className="border-2 border-blue-600 rounded-lg p-3 w-32 h-32 flex flex-col items-center justify-center">
-            <p className="text-sm text-blue-300">int</p>
-            <p className="text-lg font-mono">42</p>
-            <p className="text-xs mt-2 text-gray-400">Whole numbers</p>
-          </div>
-          
-          <div className=" border-2 border-green-600 rounded-lg p-3 w-32 h-32 flex flex-col items-center justify-center">
-            <p className="text-sm text-green-300">String</p>
-            <p className="text-lg font-mono">"Text"</p>
-            <p className="text-xs mt-2 text-gray-400">Text data</p>
-          </div>
-          
-          <div className=" border-2 border-purple-600 rounded-lg p-3 w-32 h-32 flex flex-col items-center justify-center">
-            <p className="text-sm text-purple-300">boolean</p>
-            <p className="text-lg font-mono">true/false</p>
-            <p className="text-xs mt-2 text-gray-400">Logical values</p>
-          </div>
-          
-          <div className=" border-2 border-yellow-600 rounded-lg p-3 w-32 h-32 flex flex-col items-center justify-center">
-            <p className="text-sm text-yellow-300">double</p>
-            <p className="text-lg font-mono">3.14</p>
-            <p className="text-xs mt-2 text-gray-400">Decimal numbers</p>
+            {feedback && (
+              <div
+                className={`p-3.5 rounded-xl border text-sm font-medium flex items-center gap-2 ${
+                  isCorrectFeedback
+                    ? "bg-emerald-500/20 border-emerald-400/40 text-emerald-200"
+                    : "bg-rose-500/20 border-rose-400/40 text-rose-200"
+                }`}
+              >
+                {isCorrectFeedback && <CheckCircle2 className="w-4 h-4 shrink-0" />}
+                <span>{feedback}</span>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                setIsCorrectFeedback(false);
+                setFeedback(`Hint: ${currentLevelData.hint}`);
+              }}
+              className="inline-flex items-center gap-1.5 text-sm text-purple-200 hover:text-white underline underline-offset-4"
+            >
+              <Lightbulb className="w-4 h-4 text-amber-300" />
+              <span>Need a hint?</span>
+            </button>
           </div>
         </div>
-      </div>
-     
+
+        {/* Variable Type Quick Reference */}
+        <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-6 shadow-xl">
+          <h3 className="text-base font-semibold text-white mb-4">Java Variable Quick Reference</h3>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="border border-blue-400/40 bg-blue-500/10 rounded-xl p-4 text-center">
+              <p className="text-xs font-semibold uppercase tracking-wider text-blue-300">int</p>
+              <p className="text-lg font-mono font-bold text-white mt-1">42</p>
+              <p className="text-xs text-purple-200 mt-1">Whole numbers</p>
+            </div>
+            <div className="border border-emerald-400/40 bg-emerald-500/10 rounded-xl p-4 text-center">
+              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">String</p>
+              <p className="text-lg font-mono font-bold text-white mt-1">"Text"</p>
+              <p className="text-xs text-purple-200 mt-1">Text data</p>
+            </div>
+            <div className="border border-purple-400/40 bg-purple-500/10 rounded-xl p-4 text-center">
+              <p className="text-xs font-semibold uppercase tracking-wider text-purple-300">boolean</p>
+              <p className="text-lg font-mono font-bold text-white mt-1">true / false</p>
+              <p className="text-xs text-purple-200 mt-1">Logical values</p>
+            </div>
+            <div className="border border-amber-400/40 bg-amber-500/10 rounded-xl p-4 text-center">
+              <p className="text-xs font-semibold uppercase tracking-wider text-amber-300">double</p>
+              <p className="text-lg font-mono font-bold text-white mt-1">3.14</p>
+              <p className="text-xs text-purple-200 mt-1">Decimal numbers</p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   );

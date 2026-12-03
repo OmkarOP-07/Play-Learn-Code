@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Bot, Maximize2, RotateCcw, Send, X } from "lucide-react";
+import { Maximize2, RotateCcw, Send, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useJavaPoints } from "../Java/JavaPointsContext";
 import { sendChatMessage } from "../utils/chatService";
 import ChatMessageContent from "./ChatMessageContent";
+import chatbotLogo from "../assets/chatbot-logo.png";
 
 const DialogflowChat = () => {
   const { currentUser } = useAuth();
@@ -99,20 +100,26 @@ const DialogflowChat = () => {
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="w-14 h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white shadow-xl shadow-purple-900/50 border border-white/20 flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
+          className="w-14 h-14 rounded-2xl overflow-hidden shadow-xl shadow-purple-900/50 border border-white/25 flex items-center justify-center transition-transform hover:scale-105 active:scale-95 bg-indigo-600"
           aria-label="Open CodeQuest AI Assistant"
           title="Open CodeQuest AI Assistant"
         >
-          <Bot className="w-7 h-7" />
+          <img
+            src={chatbotLogo}
+            alt="CodeQuest AI Assistant"
+            className="w-full h-full object-cover"
+          />
         </button>
       ) : (
         <div className="w-[360px] max-w-[calc(100vw-2rem)] h-[480px] max-h-[calc(100dvh-6rem)] rounded-2xl bg-indigo-950/95 backdrop-blur-xl border border-purple-400/30 shadow-2xl shadow-purple-950/60 flex flex-col overflow-hidden text-white">
           {/* Header */}
           <div className="shrink-0 flex items-center justify-between px-4 py-3 bg-gradient-to-r from-indigo-600/80 to-purple-700/80 border-b border-white/10">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0">
-                <Bot className="w-4 h-4" />
-              </div>
+              <img
+                src={chatbotLogo}
+                alt="CodeQuest Assistant"
+                className="w-8 h-8 rounded-lg object-cover shrink-0 shadow-sm"
+              />
               <div className="min-w-0">
                 <p className="text-sm font-semibold truncate">CodeQuest Assistant</p>
                 <p className="text-[11px] text-purple-200 truncate">Online · Coding Tutor</p>

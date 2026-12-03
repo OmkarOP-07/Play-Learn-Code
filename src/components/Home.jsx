@@ -281,10 +281,10 @@ const Home = () => {
           </div>
         </div>
 
-        {/* Programming Languages Section */}
+        {/* Learning Tracks Section */}
         <div className="mt-16">
           <h2 className="text-3xl font-bold text-center mb-12 bg-clip-text text-transparent bg-gradient-to-r from-white to-purple-200">
-            Choose Your Programming Language
+            Choose Your Learning Track
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {/* Java Card */}
@@ -305,31 +305,31 @@ const Home = () => {
                 <p className="text-purple-100 mb-6">
                   Master object-oriented programming with Java. Perfect for enterprise applications and Android development.
                 </p>
-                <Link to="/learn" className="inline-block px-6 py-3 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl font-bold text-white shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 transition-all hover:-translate-y-1">
+                <Link to="/java" className="inline-block px-6 py-3 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl font-bold text-white shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 transition-all hover:-translate-y-1">
                   Start Learning
                 </Link>
               </div>
             </div>
 
-            {/* C++ Card */}
+            {/* Web Development & Design Card */}
             <div className="bg-white/10 backdrop-blur-sm rounded-xl overflow-hidden border border-white/10 transition-all duration-300 hover:-translate-y-1">
-              <div className="relative h-32 bg-gradient-to-r from-blue-700 to-blue-800">
+              <div className="relative h-32 bg-gradient-to-r from-pink-500 to-violet-600">
                 <div className="absolute -bottom-12 left-1/2 transform -translate-x-1/2">
                   <div className="w-32 h-32 bg-white rounded-full flex items-center justify-center shadow-lg transition-transform duration-300 hover:scale-110">
                     <img 
-                      src="https://cdn-icons-png.flaticon.com/512/6132/6132222.png" 
-                      alt="C++ Logo" 
-                      className="w-24 h-24"
+                      src="https://img.icons8.com/color/96/000000/web.png" 
+                      alt="Web Development Logo" 
+                      className="w-24 h-24 object-contain"
                     />
                   </div>
                 </div>
               </div>
               <div className="pt-16 pb-6 px-6 text-center">
-                <h3 className="text-2xl font-bold mb-4 text-white">C++</h3>
+                <h3 className="text-2xl font-bold mb-4 text-white">Web Dev &amp; Design</h3>
                 <p className="text-purple-100 mb-6">
-                  Learn system programming and game development with C++. Ideal for performance-critical applications.
+                  Master HTML, CSS Box Model, Flexbox, Grid, responsive UI design, DOM events, and async JavaScript.
                 </p>
-                <Link to="/learn/cpp" className="inline-block px-6 py-3 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl font-bold text-white shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 transition-all hover:-translate-y-1">
+                <Link to="/web" className="inline-block px-6 py-3 bg-gradient-to-r from-pink-500 to-violet-600 rounded-xl font-bold text-white shadow-lg shadow-pink-500/30 hover:shadow-pink-500/50 transition-all hover:-translate-y-1">
                   Start Learning
                 </Link>
               </div>
@@ -351,9 +351,9 @@ const Home = () => {
               <div className="pt-16 pb-6 px-6 text-center">
                 <h3 className="text-2xl font-bold mb-4 text-white">Python</h3>
                 <p className="text-purple-100 mb-6">
-                  Dive into data science and AI with Python. Perfect for beginners and versatile for various applications.
+                  Learn Python syntax, functions, OOP, regex, and algorithms through hands-on coding games.
                 </p>
-                <Link to="/learn/python" className="inline-block px-6 py-3 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl font-bold text-white shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 transition-all hover:-translate-y-1">
+                <Link to="/python" className="inline-block px-6 py-3 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-xl font-bold text-white shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/50 transition-all hover:-translate-y-1">
                   Start Learning
                 </Link>
               </div>

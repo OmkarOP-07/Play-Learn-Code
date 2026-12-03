@@ -2,10 +2,11 @@
 import React, { useState, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "../../components/ui/card";
 import { Button } from "../../components/ui/button";
-import { BookOpen, Code, Coffee, PlayCircle, Lock } from 'lucide-react';
+import { BookOpen, Code, Coffee, ArrowLeft } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import Tooltip from "../../components/ui/tooltip";
 import { useJavaPoints } from "../JavaPointsContext";
-import { useNavigate } from 'react-router-dom';
+import { LockedChallengeView } from "../GameHeader";
 import GameCompletionButton from '../GameCompletionButton';
 
 const JavaLearner = () => {
@@ -13,8 +14,7 @@ const JavaLearner = () => {
   const [activeToken, setActiveToken] = useState(null);
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
   const codeBlockRef = useRef(null);
-  const navigate = useNavigate();
-  const { points, addPoints, isLoading, getGameStatus, markGameAsCompleted } = useJavaPoints();
+  const { points, getGameStatus } = useJavaPoints();
   
   // Get the game status to check if it's unlocked
   const gameStatus = getGameStatus('basic-syntax');
@@ -22,22 +22,12 @@ const JavaLearner = () => {
   // If the game is not unlocked, show a message
   if (!gameStatus.isUnlocked) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white p-8">
-        <div className="max-w-4xl mx-auto bg-black/30 p-8 rounded-xl border border-white/10">
-          <div className="flex items-center gap-4 mb-6">
-            <Lock className="h-8 w-8 text-yellow-500" />
-            <h1 className="text-3xl font-bold">Basic Syntax</h1>
-          </div>
-          <div className="bg-red-900/30 p-6 rounded-lg mb-6">
-            <p className="text-xl mb-2">This challenge is locked 🔒</p>
-            <p className="text-gray-300">You need 10 points to unlock this content.</p>
-            <p className="text-gray-300 mt-2">Current points: {points}</p>
-          </div>
-          <div className="bg-purple-900/30 p-4 rounded-lg">
-            <p className="text-sm text-gray-300">Tip: Complete the Printing Output challenge to earn points!</p>
-          </div>
-        </div>
-      </div>
+      <LockedChallengeView
+        title="Basic Syntax"
+        requiredPoints={10}
+        currentPoints={points}
+        tip="Tip: Complete the Printing Output challenge to earn 10 points and unlock Basic Syntax."
+      />
     );
   }
   
@@ -134,7 +124,7 @@ const JavaLearner = () => {
         continue;
       }
       
-      if (/\s/.test(char) || /[{}\[\]();.,]/.test(char)) {
+      if (/\s/.test(char) || /[{}[\]();.,]/.test(char)) {
         if (currentWord) {
           tokens.push({ text: currentWord, type: getTokenType(currentWord) });
           currentWord = '';
@@ -186,26 +176,15 @@ const JavaLearner = () => {
     }
   };
 
-  const handleComplete = () => {
-    // Mark the game as completed
-    markGameAsCompleted('basic-syntax');
-    
-    // Add points for completing the game
-    addPoints(10);
-    
-    // Show success message
-    alert('Congratulations! You have completed the Basic Syntax challenge!');
-    
-    // Navigate to the next game
-    navigate('/java/variables/variables');
-  };
-
   return (
         <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white overflow-hidden relative pt-16">
       <div className="container mx-auto px-4 py-8 ">
         <Card className="border-none shadow-lg">
           <CardHeader className="bg-gradient-to-r from-purple-600 to-purple-700 text-white rounded-t-lg">
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-3">
+              <Link to="/Java" className="p-2 rounded-lg bg-white/15 hover:bg-white/25 transition-colors">
+                <ArrowLeft className="h-4 w-4 text-white" />
+              </Link>
               <Coffee className="h-7 w-7" />
               <div>
                 <CardTitle className="text-2xl md:text-3xl font-bold">Java Syntax Explorer</CardTitle>
@@ -304,8 +283,8 @@ const JavaLearner = () => {
                   </div>
                 </div>
 
-                <div className="flex flex-col gap-4 items-start">
-                <div className="text-black w-10rem">
+                <div className="flex flex-col gap-4 items-start w-full md:w-1/4">
+                <div className="text-black w-full">
                   <Card className="h-full">
                     <CardHeader className="bg-slate-100">
                       <CardTitle className="text-lg flex items-center gap-2">
@@ -380,8 +359,7 @@ const JavaLearner = () => {
               <span className="text-sm">Interactive Java Syntax Explorer</span>
               <GameCompletionButton 
                 gameId="basic-syntax" 
-                nextGamePath="/java/variables/variables"
-                onComplete={handleComplete}
+                nextGamePath="/Java/Variables/variables"
               />
             </div>
           </CardFooter>

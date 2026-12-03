@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 const ProfileDropdown = ({ user }) => {
   const { logout } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
+  const [imgError, setImgError] = useState(false);
   const dropdownRef = useRef(null);
 
   useEffect(() => {
@@ -34,8 +35,18 @@ const ProfileDropdown = ({ user }) => {
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center focus:outline-none group"
       >
-        <div className="w-10 h-10 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white flex items-center justify-center text-lg font-semibold shadow-lg shadow-indigo-500/30 group-hover:shadow-indigo-500/50 transition-all duration-300 group-hover:-translate-y-0.5">
-          {getInitials(user.email)}
+        <div className="w-10 h-10 rounded-full overflow-hidden bg-gradient-to-r from-indigo-500 to-purple-600 text-white flex items-center justify-center text-lg font-semibold shadow-lg shadow-indigo-500/30 group-hover:shadow-indigo-500/50 transition-all duration-300 group-hover:-translate-y-0.5">
+          {user.photoURL && !imgError ? (
+            <img
+              src={user.photoURL}
+              alt={user.name || user.username || user.email}
+              referrerPolicy="no-referrer"
+              onError={() => setImgError(true)}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            getInitials(user.email || user.username || 'U')
+          )}
         </div>
       </button>
 

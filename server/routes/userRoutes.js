@@ -1,6 +1,5 @@
 import express from "express";
-import { updateUserPoints } from "../controllers/userController.js";
-import { protect } from "../middleware/authMiddleware.js";
+import { getUserById, updateUserPoints } from "../controllers/userController.js";
 
 const router = express.Router();
 
@@ -9,7 +8,10 @@ router.get("/test", (req, res) => {
   res.json({ message: "User routes are working" });
 });
 
-// Protected route for updating points
+// Get latest user points and completed games
+router.get('/:id', getUserById);
+
+// Route for updating points (kept backwards-compatible with existing frontend calls)
 router.post('/updatePoints', updateUserPoints);
 
 

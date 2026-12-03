@@ -1,18 +1,22 @@
 "use client"
 
 import { useState, useEffect, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card";
-import { Badge } from "../../components/ui/badge";
 import { Progress } from "../../components/ui/progress";
-import { Play, ChevronRight, Award, Sparkles, XCircle, Undo2, Code, RefreshCw } from 'lucide-react';
+import { Play, ChevronRight, XCircle, Undo2, Code, RefreshCw } from 'lucide-react';
+// eslint-disable-next-line no-unused-vars
 import { motion } from "framer-motion";
 import confetti from "canvas-confetti";
 import { useJavaPoints } from "../JavaPointsContext";
+import { GameTopBar, LockedChallengeView } from "../GameHeader";
 
 export default function WhileLoops() {
+  const navigate = useNavigate();
   const [level, setLevel] = useState(1);
-  const { points, addPoints } = useJavaPoints();
+  const { points, addPoints, getGameStatus, markGameAsCompleted } = useJavaPoints();
+  const gameStatus = getGameStatus("while-loop");
   const [showSuccess, setShowSuccess] = useState(false);
   const [showError, setShowError] = useState(false);
   const [gameStarted, setGameStarted] = useState(false);
@@ -276,6 +280,10 @@ export default function WhileLoops() {
     ) {
       setShowSuccess(true);
       setShowError(false);
+      if (level === levels.length) {
+        addPoints(10, "while-loop");
+        markGameAsCompleted("while-loop");
+      }
       confetti({
         particleCount: 150,
         spread: 70,
@@ -294,23 +302,27 @@ export default function WhileLoops() {
     }
   };
 
-  const nextLevel = () => {
+  const nextLevel = async () => {
     if (level < levels.length) {
       setLevel(level + 1);
       setShowSuccess(false);
     } else {
-      addPoints(10);
-      navigate('/java/exceptions/exceptions');
-      // Show completion
-      setShowSuccess(true);
-      confetti({
-        particleCount: 200,
-        spread: 100,
-        origin: { y: 0.6 },
-        colors: ['#9333EA', '#6366F1', '#EC4899']
-      });
+      await addPoints(10, "while-loop");
+      markGameAsCompleted("while-loop");
+      navigate('/Java/Exception/exception');
     }
   };
+
+  if (!gameStatus.isUnlocked) {
+    return (
+      <LockedChallengeView
+        title="While Loops"
+        requiredPoints={80}
+        currentPoints={points}
+        tip="Tip: Complete the For Loops challenge to reach 80 points and unlock While Loops."
+      />
+    );
+  }
 
   // Animation variants
   const cardVariants = {
@@ -328,23 +340,13 @@ export default function WhileLoops() {
         <div className="absolute bottom-20 left-1/3 w-80 h-80 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-10 animate-blob animation-delay-4000"></div>
       </div>
       
-      <div className="w-full max-w-5xl mx-auto p-4 pt-12 text-white relative z-10">
-        <div className="flex justify-between items-center mb-4">
-          <div className="flex items-center gap-2">
-            <Code className="h-6 w-6 text-primary" />
-            <h1 className="text-2xl font-bold">While Loop Challenge</h1>
-          </div>
-          <div className="flex items-center gap-4">
-            <Badge variant="outline" className="text-yellow-400 border-yellow-400 flex items-center gap-1 px-3 py-1.5">
-              <Sparkles className="h-4 w-4" />
-              <span className="text-base">{points} Points</span>
-            </Badge>
-            <Badge variant="outline" className="text-purple-400 border-purple-400 flex items-center gap-1 px-3 py-1.5">
-              <Award className="h-4 w-4" />
-              <span className="text-base">Level {level}</span>
-            </Badge>
-          </div>
-        </div>
+      <div className="w-full max-w-5xl mx-auto p-4 pt-20 pb-12 text-white relative z-10">
+        <GameTopBar
+          title="While Loop Challenge"
+          points={points}
+          badgeText={`Level ${level}/${levels.length}`}
+          icon={<Code className="h-6 w-6 text-purple-300" />}
+        />
         
         <Progress value={progress} className="h-2 mb-6" />
 

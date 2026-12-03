@@ -1,13 +1,13 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { useNavigate } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { Button } from "../../components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "../../components/ui/card"
 import { Input } from "../../components/ui/input"
 import { TabsComponents } from "../../components/ui/tabs"
 import { Badge } from "../../components/ui/badge"
-import { Sparkles, Play, Award, ChevronRight, Rocket } from "lucide-react"
+import { Sparkles, Play, Award, ChevronRight, Rocket, ArrowLeft } from "lucide-react"
 import confetti from "canvas-confetti"
 import { useJavaPoints } from "../JavaPointsContext";
 import { useAuth } from "../../context/AuthContext";
@@ -17,9 +17,8 @@ export default function JavaLearningGame() {
   const [name, setName] = useState("")
   const [output, setOutput] = useState("")
   const [showOutput, setShowOutput] = useState(false)
-  const [level, setLevel] = useState(1)
   const [celebration, setCelebration] = useState(false)
-  const { points, addPoints, isLoading } = useJavaPoints();
+  const { points, addPoints, isLoading, markGameAsCompleted } = useJavaPoints();
   const { currentUser } = useAuth();
   
   // Check if user is logged in
@@ -46,7 +45,8 @@ export default function JavaLearningGame() {
 
     if (!celebration) {
       setCelebration(true)
-      addPoints(10)
+      addPoints(10, 'printing-output')
+      markGameAsCompleted('printing-output')
 
       // Trigger confetti effect
       confetti({
@@ -77,21 +77,24 @@ export default function JavaLearningGame() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white overflow-hidden relative">
-      <div className="mx-auto p-4 pt-24 text-black ">
-      <Card className="  shadow-lg bg-gray-200 text-black w-full max-w-4xl mx-auto">
-      <div className="flex justify-between items-center mb-6 bg-purple-500 p-2 rounded-md text-black border-2 border-purple-500">
-        <div className="flex items-center gap-2  p-2 rounded-md text-black">
-          <Rocket className="h-6 w-6 text-primary" />
-          <h1 className="text-2xl font-bold ">Java Adventure</h1>
+      <div className="mx-auto p-4 pt-24 text-white">
+      <Card className="shadow-2xl bg-white/10 backdrop-blur-md border border-white/15 text-white w-full max-w-4xl mx-auto">
+      <div className="flex flex-wrap justify-between items-center gap-3 p-4 border-b border-white/10">
+        <div className="flex items-center gap-3">
+          <Link to="/Java" className="p-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 transition-colors">
+            <ArrowLeft className="h-4 w-4 text-white" />
+          </Link>
+          <Rocket className="h-6 w-6 text-purple-300" />
+          <h1 className="text-2xl font-bold text-white">Java Adventure</h1>
         </div>
-        <div className="flex items-center gap-4">
-          <Badge variant="outline" className="text-yellow-500 border-yellow-500 flex items-center gap-1">
+        <div className="flex items-center gap-3">
+          <Badge variant="outline" className="text-amber-300 border-amber-400/40 bg-amber-500/10 flex items-center gap-1">
             <Sparkles className="h-4 w-4" />
             <span>{points} Points</span>
           </Badge>
-          <Badge variant="outline" className="text-purple-500 border-purple-500 flex items-center gap-1">
+          <Badge variant="outline" className="text-purple-200 border-purple-400/40 bg-purple-500/15 flex items-center gap-1">
             <Award className="h-4 w-4" />
-            <span>Level {level}</span>
+            <span>Level 1</span>
           </Badge>
         </div>
       </div>
@@ -127,7 +130,7 @@ export default function JavaLearningGame() {
               </div>
 
               <div className="flex justify-end">
-                <Button onClick={runCode} className="flex items-center gap-2 bg-gray-200 text-white" size="sm">
+                <Button onClick={runCode} className="flex items-center gap-2 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white font-semibold" size="sm">
                   <Play className="h-4 w-4" />
                   Run Code
                 </Button>
@@ -135,11 +138,11 @@ export default function JavaLearningGame() {
 
               {showOutput && (
                 <div className="mt-4">
-                  <h3 className="text-sm font-medium mb-2">Output:</h3>
-                  <div className="bg-gray-100 p-3 rounded-md">
+                  <h3 className="text-sm font-medium mb-2 text-purple-200">Output:</h3>
+                  <div className="bg-slate-950/80 border border-white/15 p-3.5 rounded-xl font-mono text-emerald-300">
                     {output}
                     {celebration && (
-                      <div className="text-center mt-4 text-primary font-bold animate-bounce">
+                      <div className="text-center mt-3 text-emerald-400 font-sans font-bold">
                         Awesome job! +10 points!
                       </div>
                     )}
@@ -149,7 +152,7 @@ export default function JavaLearningGame() {
             </TabsComponents.Content>
 
             <TabsComponents.Content value="explanation">
-              <div className="space-y-4 p-2">
+              <div className="space-y-4 p-2 text-slate-900">
                 <div className="bg-blue-50 p-3 rounded-md">
                   <h3 className="font-bold text-blue-700">public class Main {"{"}</h3>
                   <p>

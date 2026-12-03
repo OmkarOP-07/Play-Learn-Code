@@ -6,16 +6,15 @@ import { HTML5Backend } from "react-dnd-html5-backend";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
 import { Badge } from "../../components/ui/badge";
-import { Trophy, Code, ArrowRight, Lock } from "lucide-react";
+import { Trophy, Code, ArrowRight } from "lucide-react";
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
 } from "../../components/ui/dialog";
 import { useNavigate } from 'react-router-dom';
 import confetti from "canvas-confetti";
 import { useJavaPoints } from "../JavaPointsContext";
+import { GameTopBar, LockedChallengeView } from "../GameHeader";
 // Available items for drag and drop
 const availableItems = [
   { id: "class", name: "class Student", type: "keyword", description: "Class declaration" },
@@ -40,38 +39,28 @@ export function ClassesAndObjects() {
   const [submitted, setSubmitted] = useState(false);
   const [showRoute, setShowRoute] = useState(false);
   const navigate = useNavigate();
-  const { points, addPoints, isLoading, getGameStatus } = useJavaPoints();
+  const { points, addPoints, getGameStatus, markGameAsCompleted } = useJavaPoints();
   
   // Get the game status to check if it's unlocked
   const gameStatus = getGameStatus('ClassesAndObjects');
-  
-  // If the game is not unlocked, show a message
-  if (!gameStatus.isUnlocked) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white p-8">
-        <div className="max-w-4xl mx-auto bg-black/30 p-8 rounded-xl border border-white/10">
-          <div className="flex items-center gap-4 mb-6">
-            <Lock className="h-8 w-8 text-yellow-500" />
-            <h1 className="text-3xl font-bold">Classes and Objects</h1>
-          </div>
-          <div className="bg-red-900/30 p-6 rounded-lg mb-6">
-            <p className="text-xl mb-2">This challenge is locked 🔒</p>
-            <p className="text-gray-300">You need 110 points to unlock this content.</p>
-            <p className="text-gray-300 mt-2">Current points: {points}</p>
-          </div>
-          <div className="bg-purple-900/30 p-4 rounded-lg">
-            <p className="text-sm text-gray-300">Tip: Complete the Arrays challenge to earn more points!</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   useEffect(() => {
     // Shuffle available items
     const shuffled = [...availableItems].sort(() => Math.random() - 0.5);
     setShuffledItems(shuffled);
   }, []);
+  
+  // If the game is not unlocked, show a message
+  if (!gameStatus.isUnlocked) {
+    return (
+      <LockedChallengeView
+        title="Classes and Objects"
+        requiredPoints={110}
+        currentPoints={points}
+        tip="Tip: Complete the Array Basics challenge to reach 110 points and unlock Classes and Objects."
+      />
+    );
+  }
 
   const handleDrop = (item) => {
     if (submitted) return;
@@ -98,6 +87,10 @@ export function ClassesAndObjects() {
 
   const handleSubmit = () => {
     const earnedPoints = calculatePoints();
+    if (earnedPoints > 0) {
+      addPoints(10, 'ClassesAndObjects');
+      markGameAsCompleted('ClassesAndObjects');
+    }
     setShowDialog(true);
     setSubmitted(true);
 
@@ -115,9 +108,10 @@ export function ClassesAndObjects() {
     setShowDialog(false);
   };
 
-  const handleNextClick = () => {
-    addPoints(10);
-    navigate('/Java/OOPS/Constructors');
+  const handleNextClick = async () => {
+    await addPoints(10, 'ClassesAndObjects');
+    markGameAsCompleted('ClassesAndObjects');
+    navigate('/Java/OOPS/inheritance');
   };
 
   return (
@@ -239,12 +233,12 @@ export function ClassesAndObjects() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-xl font-bold text-white">Next Topic: Constructors</h3>
-                <p className="text-white">Learn about constructors in Java</p>
+                <h3 className="text-xl font-bold text-white">Next Topic: Inheritance</h3>
+                <p className="text-white">Learn about inheritance in Java</p>
               </div>
               <div className="flex items-center gap-2">
                 {showRoute && (
-                    <span className="text-sm text-white">/Java/OOPS/Constructors</span>
+                    <span className="text-sm text-white">/Java/OOPS/inheritance</span>
                 )}
                 <ArrowRight className="h-5 w-5 text-white" />
               </div>

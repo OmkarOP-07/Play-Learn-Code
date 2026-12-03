@@ -10,12 +10,11 @@ import { Trophy, Code, ArrowRight } from "lucide-react";
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
 } from "../../components/ui/dialog";
 import { useNavigate } from 'react-router-dom';
 import confetti from "canvas-confetti";
 import { useJavaPoints } from "../JavaPointsContext";
+import { GameTopBar, LockedChallengeView } from "../GameHeader";
 const availableItems = [
   { id: "class_vehicle", name: "class Vehicle", type: "keyword", description: "Base class declaration" },
   { id: "engine_status", name: "private boolean engineRunning;", type: "attribute", description: "Engine status" },
@@ -33,12 +32,24 @@ const correctChildClass = ["extends_car", "speed", "accelerate", "brake"];
 export function SingleInheritanceGame() {
   const [baseClass, setBaseClass] = useState([]);
   const [childClass, setChildClass] = useState([]);
-  const [shuffledItems, setShuffledItems] = useState([...availableItems].sort(() => Math.random() - 0.5));
+  const [shuffledItems] = useState([...availableItems].sort(() => Math.random() - 0.5));
   const [showDialog, setShowDialog] = useState(false);
-  const { points, addPoints } = useJavaPoints();
+  const { points, addPoints, getGameStatus, markGameAsCompleted } = useJavaPoints();
+  const gameStatus = getGameStatus("inheritance");
   const [submitted, setSubmitted] = useState(false);
   const [showRoute, setShowRoute] = useState(false);
   const navigate = useNavigate();
+
+  if (!gameStatus.isUnlocked) {
+    return (
+      <LockedChallengeView
+        title="Inheritance"
+        requiredPoints={120}
+        currentPoints={points}
+        tip="Tip: Complete Classes & Objects to reach 120 points and unlock Inheritance."
+      />
+    );
+  }
 
   const handleDrop = (item, type) => {
     if (submitted) return;
@@ -70,7 +81,10 @@ export function SingleInheritanceGame() {
 
   const handleSubmit = () => {
     const earnedPoints = calculatePoints();
-    addPoints(10);
+    if (earnedPoints > 0) {
+      addPoints(10, "inheritance");
+      markGameAsCompleted("inheritance");
+    }
     setShowDialog(true);
     setSubmitted(true);
 
@@ -95,8 +109,14 @@ export function SingleInheritanceGame() {
 
   return (
     <DndProvider backend={HTML5Backend}>
-     <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 overflow-hidden relative pt-16 text-white">
-     <div className="w-full max-w-5xl mx-auto p-6">
+     <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 overflow-hidden relative pt-20 pb-12 text-white">
+     <div className="w-full max-w-5xl mx-auto px-4">
+        <GameTopBar
+          title="Inheritance Challenge"
+          points={points}
+          badgeText="OOPS"
+          icon={<Trophy className="h-6 w-6 text-amber-300" />}
+        />
         {/* Example Card */}
         <Card className="mb-6 border-2 border-primary">
           <CardHeader>
@@ -251,8 +271,8 @@ export function SingleInheritanceGame() {
         <Dialog open={showDialog} onOpenChange={setShowDialog}>
           <DialogContent className="bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 border border-white/20">
             <div className="text-center py-4">
-              <div className="text-center mt-4 text-primary font-bold animate-bounce text-2xl text-white">
-                Awesome job! +2.5 points!
+              <div className="text-center mt-4 font-bold animate-bounce text-2xl text-white">
+                Awesome job! +10 points!
               </div>
             </div>
           </DialogContent>

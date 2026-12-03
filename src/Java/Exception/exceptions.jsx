@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState, useEffect } from "react"
+import { useNavigate } from "react-router-dom"
 import { ArrowRight, Award, Check, X, RefreshCw, HelpCircle, Sword, Shield } from "lucide-react"
 import { Button } from "../../components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "../../components/ui/card"
@@ -15,6 +16,7 @@ import {
 } from "../../components/ui/dialog"
 import { Progress } from "../../components/ui/progress"
 import { useJavaPoints } from "../JavaPointsContext";
+import { LockedChallengeView } from "../GameHeader";
 const codeSnippets = [
   {
     id: 1,
@@ -339,7 +341,7 @@ public class CrashZone {
 export default function ExceptionGame() {
   const [currentSnippet, setCurrentSnippet] = useState(codeSnippets[0])
   const [selectedOption, setSelectedOption] = useState("")
-  const [userCode, setUserCode] = useState("")
+  const [, setUserCode] = useState("")
   const [result, setResult] = useState(null)
   const [score, setScore] = useState(0)
   const [level, setLevel] = useState(1)
@@ -435,20 +437,31 @@ export default function ExceptionGame() {
       setGameComplete(true)
     }
   }, [level])
-  const { points, addPoints } = useJavaPoints();
+  const navigate = useNavigate()
+  const { points, addPoints, getGameStatus, markGameAsCompleted } = useJavaPoints();
+  const gameStatus = getGameStatus("exception");
+
+  useEffect(() => {
+    if (gameComplete) {
+      addPoints(10, "exception");
+      markGameAsCompleted("exception");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gameComplete]);
+
+  if (!gameStatus.isUnlocked) {
+    return (
+      <LockedChallengeView
+        title="Exception Handling"
+        requiredPoints={90}
+        currentPoints={points}
+        tip="Tip: Complete the While Loops challenge to reach 90 points and unlock Exception Handling."
+      />
+    );
+  }
+
   const handleOptionSelect = (option) => {
     setSelectedOption(option)
-  }
-
-  const handleCodeChange = (e) => {
-    setUserCode(e.target.value)
-  }
-
-  const normalizeCode = (code) => {
-    return code
-      .replace(/\s+/g, ' ') // Replace all whitespace sequences with single space
-      .replace(/\s*([{};])\s*/g, '$1') // Remove spaces around braces and semicolons
-      .trim()
   }
 
   const handleSubmit = () => {
@@ -608,9 +621,10 @@ export default function ExceptionGame() {
                 <RefreshCw className="mr-2 h-5 w-5" /> Play Again
               </Button>
               <Button 
-                onClick={() => {
-                  addPoints(10);
-                  window.location.href = "/java/arrays/array";
+                onClick={async () => {
+                  await addPoints(10, "exception");
+                  markGameAsCompleted("exception");
+                  navigate("/Java/Arrays/array");
                 }} 
                 size="lg" 
                 className="bg-blue-600 hover:bg-blue-700"

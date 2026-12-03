@@ -1,20 +1,20 @@
 // src/components/Navbar.jsx
 import React, { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useJavaPoints } from '../Java/JavaPointsContext';
 import ProfileDropdown from './ProfileDropdown';
-import { Trophy, Menu, X, Bot } from 'lucide-react';
+import { Trophy, Menu, X } from 'lucide-react';
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
 import '../components/Backdrop.jsx'; // Import the Backdrop component
+import chatbotLogo from '../assets/chatbot-logo.png';
 const Navbar = () => {
   const { currentUser } = useAuth();
   const { points } = useJavaPoints();
   const [scrolled, setScrolled] = useState(false);
   const [loading, setLoading] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const location = useLocation();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -93,9 +93,9 @@ const Navbar = () => {
             </Link>
             <Link 
               to="/chatbot" 
-              className="px-3 py-2 rounded-md text-sm font-medium text-white hover:text-purple-200 transition-colors duration-200 flex items-center gap-1"
+              className="px-3 py-2 rounded-md text-sm font-medium text-white hover:text-purple-200 transition-colors duration-200 flex items-center gap-1.5"
             >
-              <Bot className="h-4 w-4" />
+              <img src={chatbotLogo} alt="" className="h-5 w-5 rounded-md object-cover" />
               Chatbot
             </Link>
             <Link 
@@ -186,7 +186,7 @@ const Navbar = () => {
             className="px-4 py-3 rounded-lg text-white hover:bg-white/10 transition-colors duration-200 flex items-center gap-2"
             onClick={toggleMobileMenu}
           >
-            <Bot className="h-4 w-4" />
+            <img src={chatbotLogo} alt="" className="h-5 w-5 rounded-md object-cover" />
             Chatbot
           </Link>
 

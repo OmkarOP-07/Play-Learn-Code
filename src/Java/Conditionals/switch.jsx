@@ -2,15 +2,16 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card";
-import { Badge } from "../../components/ui/badge";
-import { Play, ChevronRight, Award, Sparkles, XCircle, RotateCcw, Zap, Check } from "lucide-react";
+import { Play, ChevronRight, XCircle, RotateCcw, Zap, Check } from "lucide-react";
 import confetti from "canvas-confetti";
 import { useJavaPoints } from "../JavaPointsContext";
+import { GameTopBar, LockedChallengeView } from "../GameHeader";
 
 export default function SwitchStatements() {
   const navigate = useNavigate();
   const [level, setLevel] = useState(1);
-  const { points, addPoints } = useJavaPoints();
+  const { points, addPoints, getGameStatus, markGameAsCompleted } = useJavaPoints();
+  const gameStatus = getGameStatus("switch");
   const [showSuccess, setShowSuccess] = useState(false);
   const [showError, setShowError] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -18,7 +19,6 @@ export default function SwitchStatements() {
   const [selectedCase, setSelectedCase] = useState(null);
   const [outputResult, setOutputResult] = useState("");
   const [currentInput, setCurrentInput] = useState("");
-  const [solution, setSolution] = useState([]);
   const [attempts, setAttempts] = useState(0);
 
   // The cases the player can select and arrange
@@ -214,6 +214,10 @@ export default function SwitchStatements() {
     if (result === expectedOutput) {
       setShowSuccess(true);
       setShowError(false);  
+      if (level === levels.length) {
+        addPoints(10, "switch");
+        markGameAsCompleted("switch");
+      }
       confetti({
         particleCount: 100,
         spread: 70,
@@ -235,35 +239,37 @@ export default function SwitchStatements() {
     setAttempts(0);
   };
 
-  const nextLevel = () => {
+  const nextLevel = async () => {
     if (level < levels.length) {
       setLevel(level + 1);
       setShowSuccess(false);
     } else {
-      addPoints(10);
-      navigate('/java/loops/for-loop');
+      await addPoints(10, "switch");
+      markGameAsCompleted("switch");
+      navigate('/Java/Loops/for-loop');
     }
   };
 
+  if (!gameStatus.isUnlocked) {
+    return (
+      <LockedChallengeView
+        title="Switch Statements"
+        requiredPoints={60}
+        currentPoints={points}
+        tip="Tip: Complete If-Else Statements to reach 60 points and unlock Switch Statements."
+      />
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white overflow-hidden relative">
-      <div className="w-full max-w-4xl mx-auto p-4 pt-12 md:pt-16 text-white">
-        <div className="flex flex-col md:flex-row md:justify-between md:items-center mb-6 gap-4">
-          <div className="flex items-center gap-2">
-            <Zap className="h-6 w-6 text-yellow-400" />
-            <h1 className="text-xl md:text-2xl font-bold">Java Switch Statement Challenge</h1>
-          </div>
-          <div className="flex items-center gap-4">
-            <Badge variant="outline" className="text-yellow-400 border-yellow-400 flex items-center gap-1">
-              <Sparkles className="h-4 w-4" />
-              <span>{points} Points</span>
-            </Badge>
-            <Badge variant="outline" className="text-purple-400 border-purple-400 flex items-center gap-1">
-              <Award className="h-4 w-4" />
-              <span>Level {level}</span>
-            </Badge>
-          </div>
-        </div>
+    <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white overflow-hidden relative pt-20 pb-12">
+      <div className="w-full max-w-4xl mx-auto px-4 text-white">
+        <GameTopBar
+          title="Java Switch Statement Challenge"
+          points={points}
+          badgeText={`Level ${level}/${levels.length}`}
+          icon={<Zap className="h-6 w-6 text-amber-300" />}
+        />
 
         <Card className="border-4 border-primary shadow-lg mb-6">
           <CardHeader className="bg-primary/10">

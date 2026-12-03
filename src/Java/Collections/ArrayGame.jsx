@@ -6,7 +6,7 @@ import { HTML5Backend } from "react-dnd-html5-backend";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
 import { Badge } from "../../components/ui/badge";
-import { Code, Trophy, ArrowRight, Lock } from "lucide-react";
+import { Code, ArrowRight } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -17,6 +17,7 @@ import {
 import confetti from "canvas-confetti";
 import { useNavigate } from "react-router-dom";
 import { useJavaPoints } from "../JavaPointsContext";
+import { GameTopBar, LockedChallengeView } from "../GameHeader";
 const availableItems = [
   // Array items
   { id: "array_declaration", name: "int[] numbers = new int[5];", type: "declaration", description: "Array declaration" },
@@ -48,9 +49,9 @@ export function ArrayGame() {
   const navigate = useNavigate();
   const [arrayCode, setArrayCode] = useState([]);
   const [listCode, setListCode] = useState([]);
-  const [shuffledItems, setShuffledItems] = useState([...availableItems].sort(() => Math.random() - 0.5));
+  const [shuffledItems] = useState([...availableItems].sort(() => Math.random() - 0.5));
   const [showDialog, setShowDialog] = useState(false);
-  const { points, addPoints, getGameStatus } = useJavaPoints();
+  const { points, addPoints, getGameStatus, markGameAsCompleted } = useJavaPoints();
   const [submitted, setSubmitted] = useState(false);
   const [showNextDialog, setShowNextDialog] = useState(false);
 
@@ -60,22 +61,12 @@ export function ArrayGame() {
   // If the game is not unlocked, show a message
   if (!gameStatus.isUnlocked) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white p-8">
-        <div className="max-w-4xl mx-auto bg-black/30 p-8 rounded-xl border border-white/10">
-          <div className="flex items-center gap-4 mb-6">
-            <Lock className="h-8 w-8 text-yellow-500" />
-            <h1 className="text-3xl font-bold">Arrays and Lists</h1>
-          </div>
-          <div className="bg-red-900/30 p-6 rounded-lg mb-6">
-            <p className="text-xl mb-2">This challenge is locked 🔒</p>
-            <p className="text-gray-300">You need 150 points to unlock this content.</p>
-            <p className="text-gray-300 mt-2">Current points: {points}</p>
-          </div>
-          <div className="bg-purple-900/30 p-4 rounded-lg">
-            <p className="text-sm text-gray-300">Tip: Complete the OOPS challenges to earn more points!</p>
-          </div>
-        </div>
-      </div>
+      <LockedChallengeView
+        title="Lists & Arrays"
+        requiredPoints={150}
+        currentPoints={points}
+        tip="Tip: Complete the OOPS challenges to reach 150 points and unlock Lists & Arrays."
+      />
     );
   }
 
@@ -109,7 +100,10 @@ export function ArrayGame() {
 
   const handleSubmit = () => {
     const earnedPoints = calculatePoints();
-    addPoints(10);
+    if (earnedPoints > 0) {
+      addPoints(10, "ArrayGame");
+      markGameAsCompleted("ArrayGame");
+    }
     setShowDialog(true);
     setSubmitted(true);
 
@@ -138,8 +132,9 @@ export function ArrayGame() {
 
   return (
     <DndProvider backend={HTML5Backend}>
-           <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white overflow-hidden relative">
-           <div className="w-full max-w-5xl mx-auto p-6 pt-20 ">
+           <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white overflow-hidden relative pt-20 pb-12">
+           <div className="w-full max-w-5xl mx-auto px-4">
+        <GameTopBar title="Lists & Arrays Challenge" points={points} badgeText="Collections" />
         {/* Example Card */}
         <Card className="mb-6 bg-white/10 backdrop-blur-sm border border-white/20">
           <CardHeader>
@@ -299,13 +294,11 @@ export function ArrayGame() {
               </DialogDescription>
             </DialogHeader>
             <div className="text-center py-4">
-              <div className="text-center mt-4 text-primary font-bold animate-bounce text-xl">
-                Awesome job! +{points} points!
+              <div className="text-center mt-4 text-emerald-400 font-bold animate-bounce text-xl">
+                Awesome job! +10 points!
               </div>
               <p className="text-white/80 mt-2">
-                {points >= 100 ? "Perfect! You've mastered Arrays & Lists in Java!" :
-                 points >= 75 ? "Great work! Keep practicing to improve!" :
-                 "Good effort! Try again to improve your score!"}
+                Challenge complete! Total track points: {points} / 170
               </p>
               <Button
                 onClick={handleNext}

@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
-  Bot,
   Check,
   Code2,
   Copy,
@@ -15,6 +14,7 @@ import {
   Trophy,
   Zap,
 } from "lucide-react";
+import chatbotLogo from "../assets/chatbot-logo.png";
 import { useAuth } from "../context/AuthContext";
 import { useJavaPoints } from "../Java/JavaPointsContext";
 import { sendChatMessage } from "../utils/chatService";
@@ -211,9 +211,11 @@ const ChatbotPage = () => {
     return (
       <div className="fixed inset-0 pt-16 bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white flex items-center justify-center px-4">
         <div className="text-center bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-10 max-w-md w-full shadow-2xl">
-          <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/30">
-            <Bot className="w-8 h-8 text-white" />
-          </div>
+          <img
+            src={chatbotLogo}
+            alt="CodeQuest AI Assistant"
+            className="w-16 h-16 mx-auto mb-5 rounded-2xl object-cover shadow-lg shadow-indigo-500/30"
+          />
           <h1 className="text-3xl font-bold mb-3 bg-clip-text text-transparent bg-gradient-to-r from-white to-purple-200">
             Login Required
           </h1>
@@ -257,9 +259,11 @@ const ChatbotPage = () => {
             {sidebarOpen ? <PanelLeftClose className="w-4 h-4" /> : <PanelLeftOpen className="w-4 h-4" />}
           </button>
 
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-md shadow-indigo-500/30 shrink-0">
-            <Bot className="w-5 h-5 text-white" />
-          </div>
+          <img
+            src={chatbotLogo}
+            alt="CodeQuest AI Assistant"
+            className="w-10 h-10 rounded-xl object-cover shadow-md shadow-indigo-500/30 shrink-0"
+          />
 
           <div className="min-w-0">
             <h1 className="text-base sm:text-lg font-bold truncate bg-clip-text text-transparent bg-gradient-to-r from-white to-purple-200">
@@ -351,9 +355,11 @@ const ChatbotPage = () => {
                     className={`flex gap-3 ${isUser ? "justify-end" : "justify-start"}`}
                   >
                     {!isUser && (
-                      <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shrink-0 mt-1 shadow">
-                        <Bot className="w-4 h-4 text-white" />
-                      </div>
+                      <img
+                        src={chatbotLogo}
+                        alt="Bot"
+                        className="w-8 h-8 rounded-xl object-cover shrink-0 mt-1 shadow"
+                      />
                     )}
 
                     <div
@@ -398,9 +404,11 @@ const ChatbotPage = () => {
 
               {isSending && (
                 <div className="flex gap-3 justify-start">
-                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shrink-0 shadow">
-                    <Bot className="w-4 h-4 text-white" />
-                  </div>
+                  <img
+                    src={chatbotLogo}
+                    alt="Bot"
+                    className="w-8 h-8 rounded-xl object-cover shrink-0 shadow"
+                  />
                   <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl rounded-bl-sm px-4 py-3 flex items-center gap-2 text-sm text-purple-200">
                     <span className="w-2 h-2 rounded-full bg-purple-300 animate-bounce" />
                     <span className="w-2 h-2 rounded-full bg-purple-300 animate-bounce [animation-delay:150ms]" />

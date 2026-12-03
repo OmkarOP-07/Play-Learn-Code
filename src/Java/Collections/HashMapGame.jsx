@@ -6,7 +6,7 @@ import { HTML5Backend } from "react-dnd-html5-backend";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
 import { Badge } from "../../components/ui/badge";
-import { Hash, Trophy, ArrowRight, Lock } from "lucide-react";
+import { Trophy } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -16,9 +16,8 @@ import {
 } from "../../components/ui/dialog";
 import { useNavigate } from "react-router-dom";
 import confetti from "canvas-confetti";
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faDatabase } from '@fortawesome/free-solid-svg-icons';
 import { useJavaPoints } from "../JavaPointsContext";
+import { GameTopBar, LockedChallengeView } from "../GameHeader";
 const availableItems = [
   // HashMap items
   { id: "hashmap_declaration", name: "HashMap<String, Integer> map = new HashMap<>();", type: "declaration", description: "HashMap declaration" },
@@ -37,23 +36,15 @@ const availableItems = [
 
 const correctHashMapCode = ["hashmap_declaration", "hashmap_put", "hashmap_get", "hashmap_containsKey", "hashmap_remove"];
 
-const HashMapIcon = () => {
-  return (
-    <div>
-      <FontAwesomeIcon icon={faDatabase} size="1x" />
-    </div>
-  );
-};
+const HashMapIcon = () => null;
 
 export function HashMapGame() {
   const navigate = useNavigate();
   const [hashmapCode, setHashmapCode] = useState([]);
-  const [shuffledItems, setShuffledItems] = useState([...availableItems].sort(() => Math.random() - 0.5));
+  const [shuffledItems] = useState([...availableItems].sort(() => Math.random() - 0.5));
   const [showDialog, setShowDialog] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [draggedItem, setDraggedItem] = useState(null);
-  const [showNextDialog, setShowNextDialog] = useState(false);
-  const { points, addPoints, getGameStatus } = useJavaPoints();
+  const { points, addPoints, getGameStatus, markGameAsCompleted } = useJavaPoints();
 
   // Get the game status to check if it's unlocked
   const gameStatus = getGameStatus('HashMapGame');
@@ -61,27 +52,16 @@ export function HashMapGame() {
   // If the game is not unlocked, show a message
   if (!gameStatus.isUnlocked) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white p-8">
-        <div className="max-w-4xl mx-auto bg-black/30 p-8 rounded-xl border border-white/10">
-          <div className="flex items-center gap-4 mb-6">
-            <Lock className="h-8 w-8 text-yellow-500" />
-            <h1 className="text-3xl font-bold">HashMap Game</h1>
-          </div>
-          <div className="bg-red-900/30 p-6 rounded-lg mb-6">
-            <p className="text-xl mb-2">This challenge is locked 🔒</p>
-            <p className="text-gray-300">You need 160 points to unlock this content.</p>
-            <p className="text-gray-300 mt-2">Current points: {points}</p>
-          </div>
-          <div className="bg-purple-900/30 p-4 rounded-lg">
-            <p className="text-sm text-gray-300">Tip: Complete the Arrays and Lists challenge to earn more points!</p>
-          </div>
-        </div>
-      </div>
+      <LockedChallengeView
+        title="HashMaps"
+        requiredPoints={160}
+        currentPoints={points}
+        tip="Tip: Complete Lists & Arrays to reach 160 points and unlock HashMaps."
+      />
     );
   }
 
   const handleDragStart = (e, item) => {
-    setDraggedItem(item);
     e.dataTransfer.setData('text/plain', JSON.stringify(item));
   };
 
@@ -95,7 +75,6 @@ export function HashMapGame() {
     
     const item = JSON.parse(e.dataTransfer.getData('text/plain'));
     setHashmapCode(prev => [...prev, item]);
-    setDraggedItem(null);
   };
 
   const calculatePoints = () => {
@@ -115,7 +94,10 @@ export function HashMapGame() {
 
   const handleSubmit = () => {
     const earnedPoints = calculatePoints();
-    addPoints(earnedPoints);
+    if (earnedPoints > 0) {
+      addPoints(10, "HashMapGame");
+      markGameAsCompleted("HashMapGame");
+    }
     setShowDialog(true);
     setSubmitted(true);
 
@@ -132,19 +114,11 @@ export function HashMapGame() {
     setShowDialog(false);
   };
 
-  const handleNext = () => {
-    setShowNextDialog(true);
-  };
-
-  const handleConfirmNext = () => {
-    setShowNextDialog(false);
-    navigate("/Java/Collections/array-game");
-  };
-
   return (
     <DndProvider backend={HTML5Backend}>
-           <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white overflow-hidden relative">
-           <div className="w-full max-w-5xl mx-auto p-6 pt-20 ">
+           <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white overflow-hidden relative pt-20 pb-12">
+           <div className="w-full max-w-5xl mx-auto px-4">
+        <GameTopBar title="HashMaps Challenge" points={points} badgeText="Final Challenge" />
         {/* Example Card */}
         <Card className="mb-6 bg-white/10 backdrop-blur-sm border border-white/20">
           <CardHeader>
@@ -239,18 +213,33 @@ export function HashMapGame() {
 
         {/* Points Dialog */}
         <Dialog open={showDialog} onOpenChange={setShowDialog}>
-          <DialogContent className="bg-[#1a1a1a]/95 backdrop-blur-sm border border-white/20">
+          <DialogContent className="bg-[#1a1a1a]/95 backdrop-blur-sm border border-white/20 text-white">
             <DialogHeader>
               <DialogTitle className="sr-only">Game Results</DialogTitle>
               <DialogDescription className="sr-only">Your score in the HashMaps challenge</DialogDescription>
             </DialogHeader>
-            <div className="text-center py-8">
+            <div className="text-center py-6 space-y-4">
               <div className="flex flex-col items-center justify-center">
                 <Trophy className="h-12 w-12 text-yellow-500 mb-2 animate-bounce" />
-                <div className="text-4xl font-bold text-primary mb-4">Hurray! 🎉</div>
-                <div className="text-3xl text-primary font-bold">
-                  +{points} points!
+                <div className="text-3xl font-bold text-white mb-2">Hurray! 🎉</div>
+                <div className="text-2xl text-emerald-400 font-bold">
+                  +10 points! ({points} / 170 total)
                 </div>
+              </div>
+              <div className="flex justify-center gap-3 pt-2">
+                <Button
+                  variant="outline"
+                  onClick={() => navigate("/Java")}
+                  className="border border-white/20 bg-transparent text-white hover:bg-white/10"
+                >
+                  Back to Java Track
+                </Button>
+                <Button
+                  onClick={() => navigate("/CertGen")}
+                  className="bg-gradient-to-r from-indigo-500 to-purple-600 text-white"
+                >
+                  View Certificate
+                </Button>
               </div>
             </div>
           </DialogContent>

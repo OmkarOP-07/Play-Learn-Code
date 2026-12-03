@@ -13,9 +13,21 @@ const userSchema = new mongoose.Schema({
   },
   password: {
     type: String,
-    required: [true, 'Please add a password'],
+    required: [function () { return this.authProvider !== 'google'; }, 'Please add a password'],
     minlength: 6,
     select: false
+  },
+  googleId: {
+    type: String,
+    sparse: true
+  },
+  photoURL: {
+    type: String
+  },
+  authProvider: {
+    type: String,
+    enum: ['local', 'google'],
+    default: 'local'
   },
   name: {
     type: String,
@@ -41,13 +53,17 @@ const userSchema = new mongoose.Schema({
   points: {
     type: Number,
     default: 0
+  },
+  completedGames: {
+    type: [String],
+    default: []
   }
 });
 
 // Encrypt password using bcrypt
 userSchema.pre('save', async function(next) {
-  if (!this.isModified('password')) {
-    next();
+  if (!this.isModified('password') || !this.password) {
+    return next();
   }
 
   const salt = await bcrypt.genSalt(10);
@@ -56,6 +72,7 @@ userSchema.pre('save', async function(next) {
 
 // Match user entered password to hashed password in database
 userSchema.methods.matchPassword = async function(enteredPassword) {
+  if (!this.password) return false;
   return await bcrypt.compare(enteredPassword, this.password);
 };
 

@@ -3,13 +3,17 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../../components/ui/card";
 import { Badge } from "../../components/ui/badge";
-import { Play, ChevronRight, Award, Sparkles, XCircle, Undo2 } from "lucide-react";
+import { Play, ChevronRight, Award, XCircle, Undo2 } from "lucide-react";
 import confetti from "canvas-confetti";
 import { useJavaPoints } from "../JavaPointsContext";
+import { GameTopBar, LockedChallengeView } from "../GameHeader";
+
 export default function ControlStructures() {
   const navigate = useNavigate();
   const [level, setLevel] = useState(1);
-  const { points, addPoints } = useJavaPoints();
+  const { points, addPoints, getGameStatus, markGameAsCompleted } = useJavaPoints();
+  const gameStatus = getGameStatus("if-else");
+  const [selectedCard, setSelectedCard] = useState(null);
   const [showSuccess, setShowSuccess] = useState(false);
   const [showError, setShowError] = useState(false);
   const [currentLight, setCurrentLight] = useState("red");
@@ -93,15 +97,16 @@ export default function ControlStructures() {
   };
 
   const handleDrop = (slot) => {
-    if (!draggedCard) return;
+    const activeCard = draggedCard || selectedCard;
+    if (!activeCard) return;
 
     // Check if the card matches the slot type
     const isConditionSlot = slot.includes('Condition');
     const isActionSlot = slot.includes('Action');
 
     if (
-      (isConditionSlot && draggedCard.type === 'condition') ||
-      (isActionSlot && draggedCard.type === 'action')
+      (isConditionSlot && activeCard.type === 'condition') ||
+      (isActionSlot && activeCard.type === 'action')
     ) {
       // Save current state to history before making changes
       setPlacedCardsHistory(prev => [...prev, placedCards]);
@@ -109,10 +114,11 @@ export default function ControlStructures() {
 
       setPlacedCards(prev => ({
         ...prev,
-        [slot]: draggedCard
+        [slot]: activeCard
       }));
       // Remove the used card from available cards
-      setAvailableCards(prev => prev.filter(card => card.id !== draggedCard.id));
+      setAvailableCards(prev => prev.filter(card => card.id !== activeCard.id));
+      setSelectedCard(null);
     }
     setDraggedCard(null);
   };
@@ -164,6 +170,10 @@ export default function ControlStructures() {
     ) {
       setShowSuccess(true);
       setShowError(false);
+      if (level === levels.length) {
+        addPoints(10, "if-else");
+        markGameAsCompleted("if-else");
+      }
       confetti({
         particleCount: 100,
         spread: 70,
@@ -181,37 +191,37 @@ export default function ControlStructures() {
     }
   };
 
-  const nextLevel = () => {
+  const nextLevel = async () => {
     if (level < levels.length) {
       setLevel(level + 1);
       setShowSuccess(false);
     } else {
-      addPoints(10);
-      navigate('/java/conditionals/switch');
+      await addPoints(10, "if-else");
+      markGameAsCompleted("if-else");
+      navigate('/Java/Conditionals/switch');
     }
   };
 
-  //     <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white overflow-hidden relative">
+  if (!gameStatus.isUnlocked) {
+    return (
+      <LockedChallengeView
+        title="If-Else Statements"
+        requiredPoints={50}
+        currentPoints={points}
+        tip="Tip: Complete Type Casting to reach 50 points and unlock If-Else Statements."
+      />
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white overflow-hidden relative">
-    <div className="w-full max-w-4xl mx-auto p-4 pt-16 text-white ">
-      <div className="flex justify-between items-center mb-6">
-        <div className="flex items-center gap-2">
-          <Award className="h-6 w-6 text-primary" />
-          <h1 className="text-2xl font-bold">Traffic Light Control</h1>
-        </div>
-        <div className="flex items-center gap-4">
-          <Badge variant="outline" className="text-yellow-500 border-yellow-500 flex items-center gap-1">
-            <Sparkles className="h-4 w-4" />
-            <span>{points} Points</span>
-          </Badge>
-          <Badge variant="outline" className="text-purple-500 border-purple-500 flex items-center gap-1">
-            <Award className="h-4 w-4" />
-            <span>Level {level}</span>
-          </Badge>
-        </div>
-      </div>
+    <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white overflow-hidden relative pt-20 pb-12">
+    <div className="w-full max-w-5xl mx-auto px-4 text-white ">
+      <GameTopBar
+        title="Traffic Light Control"
+        points={points}
+        badgeText={`Level ${level}/${levels.length}`}
+        icon={<Award className="h-6 w-6 text-purple-300" />}
+      />
 
       <Card className="border-4 border-primary shadow-lg">
         <CardHeader className="bg-primary/10">
@@ -223,7 +233,7 @@ export default function ControlStructures() {
         <CardContent className="p-6">
           <div className="grid grid-cols-12 gap-6">
             {/* Left Side - Traffic Lights */}
-            <div className="col-span-2 flex flex-col items-center">
+            <div className="col-span-12 md:col-span-3 flex flex-col items-center">
               <h2 className="text-lg font-semibold mb-4">Traffic Lights</h2>
               <div className="flex flex-col items-center gap-4 bg-gray-100 p-6 rounded-lg text-black">
                 <div className="flex flex-col items-center gap-2">
@@ -248,73 +258,79 @@ export default function ControlStructures() {
             </div>
 
             {/* Middle - Code Editor */}
-            <div className="col-span-6 flex flex-col">
+            <div className="col-span-12 md:col-span-5 flex flex-col">
               <h2 className="text-lg font-semibold mb-4">Your Code</h2>
               <div className="bg-black text-green-400 p-4 rounded-md font-mono text-sm space-y-2 flex-grow overflow-x-auto">
                 <div>public class TrafficControl {"{"}</div>
                 <div className="ml-4">public static void main(String[] args) {"{"}</div>
                 <div className="ml-8">String light = "{currentLight}";</div>
-                <div className="ml-8 flex items-center gap-2">
+                <div className="ml-8 flex flex-wrap items-center gap-2">
                   <span>if (</span>
                   <div
+                    onClick={() => handleDrop('ifCondition')}
                     onDragOver={handleDragOver}
                     onDrop={() => handleDrop('ifCondition')}
-                    className="w-64 h-6 border-2 border-dashed border-green-400 rounded px-2 flex items-center"
+                    className="min-w-[11rem] h-7 border-2 border-dashed border-green-400 rounded px-2 flex items-center cursor-pointer"
                   >
                     {placedCards.ifCondition ? placedCards.ifCondition.text : "Drop condition"}
                   </div>
                   <span>) {"{"}</span>
                 </div>
-                <div className="ml-12 flex items-center gap-2">
+                <div className="ml-12 flex flex-wrap items-center gap-2">
                   <span>System.out.println(</span>
                   <div
+                    onClick={() => handleDrop('ifAction')}
                     onDragOver={handleDragOver}
                     onDrop={() => handleDrop('ifAction')}
-                    className="w-64 h-6 border-2 border-dashed border-green-400 rounded px-2 flex items-center"
+                    className="min-w-[10rem] h-7 border-2 border-dashed border-green-400 rounded px-2 flex items-center cursor-pointer"
                   >
                     {placedCards.ifAction ? placedCards.ifAction.text : "Drop action"}
                   </div>
                   <span>);</span>
                 </div>
                 <div className="ml-8">{"}"} else if (</div>
-                <div className="ml-12 flex items-center gap-2">
+                <div className="ml-12 flex flex-wrap items-center gap-2">
                   <div
+                    onClick={() => handleDrop('elseIfCondition')}
                     onDragOver={handleDragOver}
                     onDrop={() => handleDrop('elseIfCondition')}
-                    className="w-64 h-6 border-2 border-dashed border-green-400 rounded px-2 flex items-center"
+                    className="min-w-[11rem] h-7 border-2 border-dashed border-green-400 rounded px-2 flex items-center cursor-pointer"
                   >
                     {placedCards.elseIfCondition ? placedCards.elseIfCondition.text : "Drop condition"}
                   </div>
                   <span>) {"{"}</span>
                 </div>
-                <div className="ml-16 flex items-center gap-2">
+                <div className="ml-16 flex flex-wrap items-center gap-2">
                   <span>System.out.println(</span>
                   <div
+                    onClick={() => handleDrop('elseIfAction')}
                     onDragOver={handleDragOver}
                     onDrop={() => handleDrop('elseIfAction')}
-                    className="w-64 h-6 border-2 border-dashed border-green-400 rounded px-2 flex items-center"
+                    className="min-w-[10rem] h-7 border-2 border-dashed border-green-400 rounded px-2 flex items-center cursor-pointer"
                   >
                     {placedCards.elseIfAction ? placedCards.elseIfAction.text : "Drop action"}
                   </div>
                   <span>);</span>
                 </div>
-                <div className="ml-12">{"}"} else (</div>
-                <div className="ml-12 flex items-center gap-2">
+                <div className="ml-12">{"}"} else if (</div>
+                <div className="ml-12 flex flex-wrap items-center gap-2">
                   <div
+                    onClick={() => handleDrop('elseCondition')}
                     onDragOver={handleDragOver}
                     onDrop={() => handleDrop('elseCondition')}
-                    className="w-64 h-6 border-2 border-dashed border-green-400 rounded px-2 flex items-center"
+                    className="min-w-[11rem] h-7 border-2 border-dashed border-green-400 rounded px-2 flex items-center cursor-pointer"
                   >
                     {placedCards.elseCondition ? placedCards.elseCondition.text : "Drop condition"}
                   </div>
                   <span>) {"{"}</span>
                 </div>
-                <div className="ml-16 flex items-center gap-2">
+                <div className="ml-16 flex flex-wrap items-center gap-2">
                   <span>System.out.println(</span>
                   <div
+                    onClick={() => handleDrop('elseAction')}
                     onDragOver={handleDragOver}
                     onDrop={() => handleDrop('elseAction')}
-                    className="w-64 h-6 border-2 border-dashed border-green-400 rounded px-2 flex items-center"
+                    className="min-w-[10rem] h-7 border-2 border-dashed border-green-400 rounded px-2 flex items-center cursor-pointer"
                   >
                     {placedCards.elseAction ? placedCards.elseAction.text : "Drop action"}
                   </div>
@@ -327,7 +343,7 @@ export default function ControlStructures() {
             </div>
 
             {/* Right Side - Cards */}
-            <div className="col-span-4 flex flex-col">
+            <div className="col-span-12 md:col-span-4 flex flex-col">
               <h2 className="text-lg font-semibold mb-4 text-center">Available Cards</h2>
               <div className="space-y-4">
                 <div>
@@ -340,7 +356,10 @@ export default function ControlStructures() {
                           key={card.id}
                           draggable
                           onDragStart={() => handleDragStart(card)}
-                          className="bg-white p-2 rounded border border-gray-200 cursor-move hover:border-primary transition-colors"
+                          onClick={() => setSelectedCard(prev => prev?.id === card.id ? null : card)}
+                          className={`p-2 rounded border cursor-pointer transition-colors ${
+                            selectedCard?.id === card.id ? 'bg-indigo-100 border-indigo-500 ring-2 ring-indigo-400' : 'bg-white border-gray-200 hover:border-primary'
+                          }`}
                         >
                           {card.text}
                         </div>
@@ -357,7 +376,10 @@ export default function ControlStructures() {
                           key={card.id}
                           draggable
                           onDragStart={() => handleDragStart(card)}
-                          className="bg-white p-2 rounded border border-gray-200 cursor-move hover:border-primary transition-colors"
+                          onClick={() => setSelectedCard(prev => prev?.id === card.id ? null : card)}
+                          className={`p-2 rounded border cursor-pointer transition-colors ${
+                            selectedCard?.id === card.id ? 'bg-indigo-100 border-indigo-500 ring-2 ring-indigo-400' : 'bg-white border-gray-200 hover:border-primary'
+                          }`}
                         >
                           {card.text}
                         </div>

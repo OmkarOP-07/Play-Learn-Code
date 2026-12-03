@@ -6,16 +6,15 @@ import { HTML5Backend } from "react-dnd-html5-backend";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
 import { Badge } from "../../components/ui/badge";
-import { HelpCircle, Play, Trophy, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import {
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
 } from "../../components/ui/dialog";
 import { useNavigate } from 'react-router-dom';
 import confetti from "canvas-confetti";
 import { useJavaPoints } from "../JavaPointsContext";
+import { GameTopBar, LockedChallengeView } from "../GameHeader";
 // Available items for drag and drop
 const availableItems = {
   constructorParts: [
@@ -35,28 +34,42 @@ export function ConstructorsGame() {
   const [paramConstructor, setParamConstructor] = useState([]);
   const [showPreview, setShowPreview] = useState(false);
   const [showDialog, setShowDialog] = useState(false);
-  const { points, addPoints } = useJavaPoints();
+  const { points, addPoints, getGameStatus, markGameAsCompleted } = useJavaPoints();
+  const gameStatus = getGameStatus("constructors");
   const [submitted, setSubmitted] = useState(false);
   const [showRoute, setShowRoute] = useState(false);
   const navigate = useNavigate();
+
+  if (!gameStatus.isUnlocked) {
+    return (
+      <LockedChallengeView
+        title="Constructors"
+        requiredPoints={140}
+        currentPoints={points}
+        tip="Tip: Complete Encapsulation to reach 140 points and unlock Constructors."
+      />
+    );
+  }
 
   const handleDrop = (item, type) => {
     if (submitted) return; // Prevent drops after submission
     
     if (type === "default") {
-      setDefaultConstructor(prev => [...prev, item]);
-      checkCompletion();
+      const next = [...defaultConstructor, item];
+      setDefaultConstructor(next);
+      checkCompletion(next, paramConstructor);
     } else {
-      setParamConstructor(prev => [...prev, item]);
-      checkCompletion();
+      const next = [...paramConstructor, item];
+      setParamConstructor(next);
+      checkCompletion(defaultConstructor, next);
     }
   };
 
-  const checkCompletion = () => {
-    const isDefaultCorrect = defaultConstructor.every((item, index) => 
-      item.name === correctDefaultConstructor[index]);
-    const isParamCorrect = paramConstructor.every((item, index) => 
-      item.name === correctParamConstructor[index]);
+  const checkCompletion = (nextDefault = defaultConstructor, nextParam = paramConstructor) => {
+    const isDefaultCorrect = nextDefault.length === correctDefaultConstructor.length &&
+      nextDefault.every((item, index) => item.id === correctDefaultConstructor[index]);
+    const isParamCorrect = nextParam.length === correctParamConstructor.length &&
+      nextParam.every((item, index) => item.id === correctParamConstructor[index]);
 
     if (isDefaultCorrect || isParamCorrect) {
       setShowPreview(true);
@@ -69,12 +82,12 @@ export function ConstructorsGame() {
     // Check default constructor - all parts must be in correct order
     const isDefaultCorrect = defaultConstructor.length === correctDefaultConstructor.length &&
       defaultConstructor.every((item, index) => 
-        item.name === correctDefaultConstructor[index]);
+        item.id === correctDefaultConstructor[index]);
     
     // Check parameterized constructor - all parts must be in correct order
     const isParamCorrect = paramConstructor.length === correctParamConstructor.length &&
       paramConstructor.every((item, index) => 
-        item.name === correctParamConstructor[index]);
+        item.id === correctParamConstructor[index]);
 
     // Award points
     if (isDefaultCorrect) {
@@ -82,7 +95,7 @@ export function ConstructorsGame() {
     } else if (defaultConstructor.length > 0) {
       // Partial points for attempting default constructor
       const correctParts = defaultConstructor.filter((item, index) => 
-        correctDefaultConstructor[index] === item.name).length;
+        correctDefaultConstructor[index] === item.id).length;
       totalPoints += Math.floor((correctParts / correctDefaultConstructor.length) * 25);
     }
 
@@ -91,7 +104,7 @@ export function ConstructorsGame() {
     } else if (paramConstructor.length > 0) {
       // Partial points for attempting parameterized constructor
       const correctParts = paramConstructor.filter((item, index) => 
-        correctParamConstructor[index] === item.name).length;
+        correctParamConstructor[index] === item.id).length;
       totalPoints += Math.floor((correctParts / correctParamConstructor.length) * 25);
     }
 
@@ -105,7 +118,10 @@ export function ConstructorsGame() {
 
   const handleSubmit = () => {
     const earnedPoints = calculatePoints();
-    addPoints(10);
+    if (earnedPoints > 0) {
+      addPoints(10, "constructors");
+      markGameAsCompleted("constructors");
+    }
     setShowDialog(true);
     setSubmitted(true);
 
@@ -125,8 +141,10 @@ export function ConstructorsGame() {
     setShowDialog(false);
   };
 
-  const handleNextClick = () => {
-    navigate('/Java/OOPS/Inheritance');
+  const handleNextClick = async () => {
+    await addPoints(10, "constructors");
+    markGameAsCompleted("constructors");
+    navigate('/Java/Collections/ArrayGame');
   };
 
   return (
@@ -193,8 +211,8 @@ public Fruit(String name, String color, double price) {
                     <h3 className="font-semibold mb-2 text-white">Default Constructor</h3>
                   <div className="space-y-2">
                     {defaultConstructor.map((item, index) => (
-                      <div key={index} className="p-2 bg-blue-50 rounded-md">
-                        <Badge variant="outline" className="text-white">{item.name}</Badge>
+                      <div key={index} className="p-2 bg-indigo-500/20 border border-indigo-400/30 rounded-md">
+                        <Badge variant="outline" className="text-white border-white/20">{item.name}</Badge>
                       </div>
                     ))}
                   </div>
@@ -213,8 +231,8 @@ public Fruit(String name, String color, double price) {
                   <h3 className="font-semibold mb-2 text-white">Parameterized Constructor</h3>
                   <div className="space-y-2">
                     {paramConstructor.map((item, index) => (
-                      <div key={index} className="p-2 bg-green-50 rounded-md">
-                        <Badge variant="outline" className="text-white">{item.name}</Badge>
+                      <div key={index} className="p-2 bg-emerald-500/20 border border-emerald-400/30 rounded-md">
+                        <Badge variant="outline" className="text-white border-white/20">{item.name}</Badge>
                       </div>
                     ))}
                   </div>
@@ -260,12 +278,12 @@ public Fruit(String name, String color, double price) {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-xl font-bold text-white">Next Topic: Inheritance</h3>
-                <p className="text-white">Learn about inheritance in Java</p>
+                <h3 className="text-xl font-bold text-white">Next Topic: Lists &amp; Arrays</h3>
+                <p className="text-white">Learn about Java Collections with ArrayLists</p>
               </div>
               <div className="flex items-center gap-2">
                 {showRoute && (
-                  <span className="text-sm text-white">/Java/OOPS/Inheritance</span>
+                  <span className="text-sm text-white">/Java/Collections/ArrayGame</span>
                 )}
                 <ArrowRight className="h-5 w-5 text-white" />
               </div>
@@ -275,10 +293,10 @@ public Fruit(String name, String color, double price) {
 
         {/* Points Dialog */}
         <Dialog open={showDialog} onOpenChange={setShowDialog}>
-          <DialogContent className="bg-[#1a1a1a]/95 backdrop-blur-sm border border-white/20">
+          <DialogContent className="bg-[#1a1a1a]/95 backdrop-blur-sm border border-white/20 text-white">
             <div className="text-center py-4">
-              <div className="text-center mt-4 text-primary font-bold animate-bounce">
-                Awesome job! +{points} points!
+              <div className="text-center mt-4 text-emerald-400 font-bold animate-bounce text-xl">
+                Awesome job! +10 points!
               </div>
             </div>
           </DialogContent>
@@ -289,15 +307,14 @@ public Fruit(String name, String color, double price) {
 }
 
 export default function Constructors() {
+  const { points } = useJavaPoints();
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white p-8">
-      <div className="container mx-auto py-8">
-        <h1 className="text-3xl font-bold mb-6 text-center">Constructors in Java</h1>
-        <p className="text-xl mb-8 text-center max-w-3xl mx-auto">
-          Learn about Default and Parameterized Constructors in Java through this interactive game.
-          Drag and drop elements to build your constructors and see the generated code.
+    <div className="min-h-screen bg-gradient-to-br from-indigo-950 via-purple-900 to-violet-950 text-white pt-20 pb-12 px-4">
+      <div className="max-w-5xl mx-auto">
+        <GameTopBar title="Constructors in Java" points={points} badgeText="OOPS" />
+        <p className="text-base text-purple-200 mb-6">
+          Learn about Default and Parameterized Constructors in Java. Drag and drop elements to build your constructors.
         </p>
-        
         <ConstructorsGame />
       </div>
     </div>

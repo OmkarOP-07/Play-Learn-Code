@@ -9,6 +9,7 @@ import {
 
 import { AuthProvider } from './context/AuthContext';
 import { JavaPointsProvider } from "./Java/JavaPointsContext.jsx";
+import { TrackProgressProvider } from './context/TrackProgressContext.jsx';
 import { appRoutes } from './routes'; // Import your new routes config
 
 import Layout from './components/Layout.jsx';
@@ -48,7 +49,9 @@ function App() {
     <ReactLenis root>
       <AuthProvider>
         <JavaPointsProvider>
-          <RouterProvider router={router} />
+          <TrackProgressProvider>
+            <RouterProvider router={router} />
+          </TrackProgressProvider>
         </JavaPointsProvider>
       </AuthProvider>
     </ReactLenis>

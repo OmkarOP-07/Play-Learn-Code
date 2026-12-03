@@ -14,6 +14,11 @@ export const appRoutes = [
   
   // Python Course
   { path: '/python', component: lazy(() => import('./Cources/python')) },
+  { path: '/python/:gameSlug', component: lazy(() => import('./Python/PythonGamePage')) },
+
+  // Web Development & Design Course
+  { path: '/web', component: lazy(() => import('./Cources/web')) },
+  { path: '/web/:gameSlug', component: lazy(() => import('./Web/WebGamePage')) },
 
   // Java Course & Topics
   { path: '/Java', component: lazy(() => import('./Cources/java')) },
